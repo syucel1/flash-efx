@@ -8,4 +8,5 @@ include(
     "common:domain",
     "common:refdata-client",
     "simulators:upstream-sim",
+    "market-making-core:quote-engine",
 )
