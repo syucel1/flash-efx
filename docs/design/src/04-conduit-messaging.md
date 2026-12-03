@@ -1,6 +1,6 @@
 # 04 · Conduit — Messaging Abstraction
 
-> turing-efx design phase
+> flash-efx design phase
 
 ## 1. Goal
 

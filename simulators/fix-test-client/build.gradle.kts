@@ -11,5 +11,5 @@ dependencies {
 }
 
 application {
-    mainClass.set("com.turing.efx.sim.fixclient.FixTestClientMain")
+    mainClass.set("com.flash.efx.sim.fixclient.FixTestClientMain")
 }

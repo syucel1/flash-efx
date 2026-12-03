@@ -1,4 +1,4 @@
-description = "launcher: runs a turing-efx node (core stack + FIX gateway) on Chronicle Queue or in memory"
+description = "launcher: runs a flash-efx node (core stack + FIX gateway) on Chronicle Queue or in memory"
 
 plugins {
     application
@@ -15,6 +15,6 @@ dependencies {
 }
 
 application {
-    mainClass.set("com.turing.efx.launcher.EfxNodeMain")
+    mainClass.set("com.flash.efx.launcher.EfxNodeMain")
     applicationDefaultJvmArgs = rootProject.extra["chronicleJvmArgs"] as List<String>
 }

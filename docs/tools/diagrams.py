@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stacked tier diagrams for the turing-efx design set.
+"""Stacked tier diagrams for the flash-efx design set.
 
 Each diagram is described once (tiers of nodes + edges) and rendered with Graphviz
 in two palettes:
@@ -535,17 +535,17 @@ DEALER = {
 
 BOUNDARIES = {
     "tiers": [
-        {"label": "turing-efx-quant", "note": "quant team", "dashed": True, "nodes": [
+        {"label": "flash-efx-quant", "note": "quant team", "dashed": True, "nodes": [
             ("AGG", "Aggregation & market data", "ext"), ("QM", "Quant pricing models", "ext"), ("CR", "Cross-rate construction", "ext"),
         ]},
-        {"label": "turing-efx", "note": "this repository · core e-trading team", "hot": True, "nodes": [
+        {"label": "flash-efx", "note": "this repository · core e-trading team", "hot": True, "nodes": [
             ("IN", "Pricing inputs", "pricing", ["spot-rate-composer", "forward-curve-engine + console"]),
             ("MMC", "market-making-core", "core", ["quote-engine", "deal-engine"]),
             ("HUM", "Dealer intervention", "human", ["service + console"]),
             ("PT", "Post-trade & reference", "post", ["deal-capture-service", "reference-config + console"]),
             ("GW", "Distribution", "gateway", ["fix · portal · venue", "gateways"]),
         ]},
-        {"label": "turing-efx-hedging", "note": "hedging team", "dashed": True, "nodes": [
+        {"label": "flash-efx-hedging", "note": "hedging team", "dashed": True, "nodes": [
             ("AH", "Auto-hedger", "ext"), ("HM", "Hedge model", "ext"), ("EXP", "Exposure server", "ext"),
         ]},
         {"label": "Settlement & back office", "note": "operations technology", "dashed": True, "nodes": [

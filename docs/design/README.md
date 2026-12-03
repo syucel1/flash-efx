@@ -1,6 +1,6 @@
-# turing-efx design set
+# flash-efx design set
 
-Markdown sources live in [`src/`](src/). The rendered dark HTML site is in [`site/`](site/index.html) and the combined light PDF is [`pdf/turing-efx-design.pdf`](pdf/turing-efx-design.pdf). Stacked diagrams are in [`diagrams/`](diagrams/), each in a dark and a light version.
+Markdown sources live in [`src/`](src/). The rendered dark HTML site is in [`site/`](site/index.html) and the combined light PDF is [`pdf/flash-efx-design.pdf`](pdf/flash-efx-design.pdf). Stacked diagrams are in [`diagrams/`](diagrams/), each in a dark and a light version.
 
 | # | Document | What it covers |
 |---|---|---|

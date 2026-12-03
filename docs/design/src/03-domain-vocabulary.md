@@ -1,10 +1,10 @@
 # 03 · Domain Vocabulary and Shared Model
 
-> turing-efx design phase
+> flash-efx design phase
 
 ## 1. Why a vocabulary
 
-Every component, class and message in turing-efx uses the terms below. One word means one thing. New terms are added here first, then used in code.
+Every component, class and message in flash-efx uses the terms below. One word means one thing. New terms are added here first, then used in code.
 
 ## 2. Pricing terms
 
@@ -70,7 +70,7 @@ All model types are flyweights over off-heap buffers on the hot path, with a sep
 
 ## 6. Keys and identifiers
 
-turing-efx generates its own identifiers; client identifiers are kept as attributes only.
+flash-efx generates its own identifiers; client identifiers are kept as attributes only.
 
 | Key | Format | Example | Notes |
 |---|---|---|---|

@@ -10,11 +10,11 @@
 <marker id="a-ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker>
 </defs>
 <rect x="24" y="16" width="1253" height="90.0" rx="14" fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="40" y="40" font-size="13.5" font-weight="650" fill="#9fb0c4">turing-efx-quant<tspan font-weight="400" font-size="11.5" dx="8">quant team</tspan></text>
+<text x="40" y="40" font-size="13.5" font-weight="650" fill="#9fb0c4">flash-efx-quant<tspan font-weight="400" font-size="11.5" dx="8">quant team</tspan></text>
 <rect x="24" y="164.0" width="1253" height="121.0" rx="14" fill="#1a1220" stroke="#f472b6" stroke-width="1.8"/>
-<text x="40" y="188.0" font-size="13.5" font-weight="650" fill="#f9a8d4">turing-efx<tspan font-weight="400" font-size="11.5" dx="8">this repository · core e-trading team</tspan></text>
+<text x="40" y="188.0" font-size="13.5" font-weight="650" fill="#f9a8d4">flash-efx<tspan font-weight="400" font-size="11.5" dx="8">this repository · core e-trading team</tspan></text>
 <rect x="24" y="343.0" width="1253" height="90.0" rx="14" fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="6 5"/>
-<text x="40" y="367.0" font-size="13.5" font-weight="650" fill="#9fb0c4">turing-efx-hedging<tspan font-weight="400" font-size="11.5" dx="8">hedging team</tspan></text>
+<text x="40" y="367.0" font-size="13.5" font-weight="650" fill="#9fb0c4">flash-efx-hedging<tspan font-weight="400" font-size="11.5" dx="8">hedging team</tspan></text>
 <rect x="24" y="491.0" width="1253" height="105.5" rx="14" fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="6 5"/>
 <text x="40" y="515.0" font-size="13.5" font-weight="650" fill="#9fb0c4">Settlement &amp; back office<tspan font-weight="400" font-size="11.5" dx="8">operations technology</tspan></text>
 <path d="M658.9 84.0 C658.9 142.0 122.2 142.0 122.2 200.0" fill="none" stroke="#60a5fa" stroke-width="1.7" marker-end="url(#a-price)"/>

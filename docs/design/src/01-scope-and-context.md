@@ -1,10 +1,10 @@
 # 01 · Scope, Context and Repository Boundaries
 
-> turing-efx design phase
+> flash-efx design phase
 
 ## 1. Purpose
 
-turing-efx is an electronic FX market-making and execution platform. It takes a composed spot price ladder and a forward curve, shapes them into client-specific price ladders, publishes them to clients over three distribution routes, accepts client deals against those prices, lets desk dealers step in on requests that need a human, and captures every accepted deal for downstream processing.
+flash-efx is an electronic FX market-making and execution platform. It takes a composed spot price ladder and a forward curve, shapes them into client-specific price ladders, publishes them to clients over three distribution routes, accepts client deals against those prices, lets desk dealers step in on requests that need a human, and captures every accepted deal for downstream processing.
 
 This document fixes **what this repository builds**, **what it consumes from other repositories**, and **what it hands over** to them. Everything else in the design set hangs off these boundaries.
 
@@ -12,7 +12,7 @@ This document fixes **what this repository builds**, **what it consumes from oth
 
 ![Repository boundaries](../diagrams/repository-boundaries-light.svg)
 
-turing-efx sits between the quant repository (which supplies the core ladder) and the hedging repository (which supplies skew signals and consumes the deal stream). Settlement consumes deal documents. Nothing else crosses the boundary.
+flash-efx sits between the quant repository (which supplies the core ladder) and the hedging repository (which supplies skew signals and consumes the deal stream). Settlement consumes deal documents. Nothing else crosses the boundary.
 
 ## 3. In scope
 
@@ -35,7 +35,7 @@ turing-efx sits between the quant repository (which supplies the core ladder) an
 
 ## 4. Out of scope (other repositories / teams)
 
-| Area | Why it is outside | Interface with turing-efx |
+| Area | Why it is outside | Interface with flash-efx |
 |---|---|---|
 | Market data aggregation, quant pricing models, cross-rate construction | Pre-spot pricing belongs to the quant repository. | Publishes a **core ladder** stream per pair onto `conduit`. |
 | Exposure keeping, hedge models, auto-hedger, hedge order routing | Owned by the hedging team. **Never talks to the market-making core directly.** | Sends **skew signals** to `spot-rate-composer`; subscribes to the **deal stream** from `deal-capture-service`. |
@@ -46,10 +46,10 @@ turing-efx sits between the quant repository (which supplies the core ladder) an
 
 | # | Repository | Contents | Owner |
 |---|---|---|---|
-| 1 | **turing-efx** (this) | Everything in section 3. | Core e-trading team |
-| 2 | turing-efx-quant | Aggregation, quant models, cross-rate construction, market data service. | Quant team |
-| 3 | turing-efx-hedging | Exposure server, hedge model, auto-hedger, hedge routing. | Hedging team |
-| 4 | turing-efx-contracts *(optional)* | Message schemas shared by 1–3, versioned and published as an artifact. | Jointly owned |
+| 1 | **flash-efx** (this) | Everything in section 3. | Core e-trading team |
+| 2 | flash-efx-quant | Aggregation, quant models, cross-rate construction, market data service. | Quant team |
+| 3 | flash-efx-hedging | Exposure server, hedge model, auto-hedger, hedge routing. | Hedging team |
+| 4 | flash-efx-contracts *(optional)* | Message schemas shared by 1–3, versioned and published as an artifact. | Jointly owned |
 
 Until a contracts repository exists, the schemas live in `common/domain` and `common/codec` here and are published as a versioned artifact for repositories 2 and 3.
 

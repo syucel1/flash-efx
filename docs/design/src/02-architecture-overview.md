@@ -1,10 +1,10 @@
 # 02 · Architecture Overview
 
-> turing-efx design phase
+> flash-efx design phase
 
 ## 1. Architecture stack
 
-![turing-efx architecture stack](../diagrams/architecture-light.svg)
+![flash-efx architecture stack](../diagrams/architecture-light.svg)
 
 Prices flow from top to bottom: upstream feeds into the pricing inputs, through the market-making core, out through the gateways to clients. Reference config and dealer intervention sit beside the core; deals leave it downwards to deal capture and settlement.
 

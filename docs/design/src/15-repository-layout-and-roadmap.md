@@ -1,11 +1,11 @@
 # 15 · Repository Layout, Roadmap and Open Questions
 
-> turing-efx design phase
+> flash-efx design phase
 
 ## 1. Repository layout
 
 ```
-turing-efx/
+flash-efx/
 ├── common/
 │   ├── conduit/                 messaging abstraction (api, chronicle, aeron, inmem, config)
 │   ├── domain/                  shared model: ladders, instruments, requests, quotes, orders, deals
