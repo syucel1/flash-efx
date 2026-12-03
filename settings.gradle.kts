@@ -6,4 +6,5 @@ include(
     "common:conduit:conduit-chronicle",
     "common:chrono",
     "common:domain",
+    "common:refdata-client",
 )
