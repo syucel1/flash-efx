@@ -9,6 +9,6 @@ The market-making core: the only place where client prices and deal decisions ar
 
 ## Design
 
-- [02-architecture-overview](../docs/design/html/02-architecture-overview.html) ([pdf](../docs/design/pdf/02-architecture-overview.pdf), [source](../docs/design/src/02-architecture-overview.md))
+- [02-architecture-overview](../docs/design/site/02-architecture-overview.html) ([source](../docs/design/src/02-architecture-overview.md))
 
 _Status: design phase. No implementation yet._

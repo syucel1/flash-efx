@@ -4,6 +4,6 @@ Offers tickets to the desk roster, relays dealer claims, prices and decisions to
 
 ## Design
 
-- [09-dealer-intervention](../docs/design/html/09-dealer-intervention.html) ([pdf](../docs/design/pdf/09-dealer-intervention.pdf), [source](../docs/design/src/09-dealer-intervention.md))
+- [09-dealer-intervention](../docs/design/site/09-dealer-intervention.html) ([source](../docs/design/src/09-dealer-intervention.md))
 
 _Status: design phase. No implementation yet._

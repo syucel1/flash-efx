@@ -4,6 +4,6 @@ Receives client orders, finds the quote, runs the vetting pipeline on single-thr
 
 ## Design
 
-- [08-deal-engine-vetting](../../docs/design/html/08-deal-engine-vetting.html) ([pdf](../../docs/design/pdf/08-deal-engine-vetting.pdf), [source](../../docs/design/src/08-deal-engine-vetting.md))
+- [08-deal-engine-vetting](../../docs/design/site/08-deal-engine-vetting.html) ([source](../../docs/design/src/08-deal-engine-vetting.md))
 
 _Status: design phase. No implementation yet._

@@ -4,6 +4,6 @@ Forward desk UI: curve grid, overrides, skews, broken dates, turns, emergency pu
 
 ## Design
 
-- [10-spot-and-forward-pricing](../docs/design/html/10-spot-and-forward-pricing.html) ([pdf](../docs/design/pdf/10-spot-and-forward-pricing.pdf), [source](../docs/design/src/10-spot-and-forward-pricing.md))
+- [10-spot-and-forward-pricing](../docs/design/site/10-spot-and-forward-pricing.html) ([source](../docs/design/src/10-spot-and-forward-pricing.md))
 
 _Status: design phase. No implementation yet._

@@ -10,8 +10,8 @@ Turns spot ladders and forward points into client ladders; handles quote request
 
 ## Design
 
-- [05-quote-engine-pricing](../../docs/design/html/05-quote-engine-pricing.html) ([pdf](../../docs/design/pdf/05-quote-engine-pricing.pdf), [source](../../docs/design/src/05-quote-engine-pricing.md))
-- [06-request-intake-and-routing](../../docs/design/html/06-request-intake-and-routing.html) ([pdf](../../docs/design/pdf/06-request-intake-and-routing.pdf), [source](../../docs/design/src/06-request-intake-and-routing.md))
-- [07-quote-cache-and-dispatch](../../docs/design/html/07-quote-cache-and-dispatch.html) ([pdf](../../docs/design/pdf/07-quote-cache-and-dispatch.pdf), [source](../../docs/design/src/07-quote-cache-and-dispatch.md))
+- [05-quote-engine-pricing](../../docs/design/site/05-quote-engine-pricing.html) ([source](../../docs/design/src/05-quote-engine-pricing.md))
+- [06-request-intake-and-routing](../../docs/design/site/06-request-intake-and-routing.html) ([source](../../docs/design/src/06-request-intake-and-routing.md))
+- [07-quote-cache-and-dispatch](../../docs/design/site/07-quote-cache-and-dispatch.html) ([source](../../docs/design/src/07-quote-cache-and-dispatch.md))
 
 _Status: design phase. No implementation yet._

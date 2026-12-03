@@ -12,6 +12,6 @@ Messaging abstraction. Components use stream, keyed-state and request/reply inte
 
 ## Design
 
-- [04-conduit-messaging](../../docs/design/html/04-conduit-messaging.html) ([pdf](../../docs/design/pdf/04-conduit-messaging.pdf), [source](../../docs/design/src/04-conduit-messaging.md))
+- [04-conduit-messaging](../../docs/design/site/04-conduit-messaging.html) ([source](../../docs/design/src/04-conduit-messaging.md))
 
 _Status: design phase. No implementation yet._
