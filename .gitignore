@@ -10,3 +10,11 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# gradle / runtime
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+data/
+*.cq4
+*.cq4t
+logs/
