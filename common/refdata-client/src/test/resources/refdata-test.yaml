@@ -1,4 +1,4 @@
-# turing-efx reference config for the thin slice.
+# flash-efx reference config for the thin slice.
 # Stands in for reference-config-service until it exists (design doc 12).
 
 engine:

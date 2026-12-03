@@ -1,4 +1,4 @@
-rootProject.name = "turing-efx"
+rootProject.name = "flash-efx"
 
 include(
     "common:conduit:conduit-api",

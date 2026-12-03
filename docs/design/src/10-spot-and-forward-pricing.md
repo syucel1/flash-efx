@@ -4,7 +4,7 @@
 
 ## 1. Spot rate composer
 
-The spot rate composer is the **entry point** of turing-efx. Everything before it (aggregation, quant models, cross-rate construction) lives in the quant repository.
+The spot rate composer is the **entry point** of flash-efx. Everything before it (aggregation, quant models, cross-rate construction) lives in the quant repository.
 
 ```mermaid
 flowchart LR

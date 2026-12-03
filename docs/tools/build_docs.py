@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Build the turing-efx design set: Markdown -> dark static HTML site + light combined PDF.
+Build the flash-efx design set: Markdown -> dark static HTML site + light combined PDF.
 
   docs/design/src/*.md        sources (one document each, numbered 01..15)
   docs/design/diagrams/*.svg  stacked diagrams from docs/tools/diagrams.py (dark + light)
   docs/design/site/*.html     dark site: sidebar, search, on-page contents, pager, landing cards
-  docs/design/pdf/turing-efx-design.pdf   light combined PDF with cover and contents
+  docs/design/pdf/flash-efx-design.pdf   light combined PDF with cover and contents
 
 Mermaid diagrams are rendered in a headless browser and inlined as SVG, so every HTML
 page is self-contained (no CDN at view time). Mermaid flowcharts tag their nodes with a
@@ -49,8 +49,8 @@ TOOLS = Path(__file__).resolve().parent
 SITE_CSS = TOOLS / "site.css"
 PRINT_CSS = TOOLS / "print.css"
 MERMAID_CDN = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"
-PDF_NAME = "turing-efx-design.pdf"
-PROJECT = "turing-efx"
+PDF_NAME = "flash-efx-design.pdf"
+PROJECT = "flash-efx"
 
 # Component palette for Mermaid nodes: (fill, stroke, text) per theme.
 PALETTE = {
@@ -347,7 +347,7 @@ def landing_body(docs: list[Doc]) -> str:
     groups = "".join(f'<h2 id="{re.sub("[^a-z]+", "-", g.lower()).strip("-")}">{g}</h2><div class="cards">{cards(n)}</div>'
                      for g, n in GROUPS)
     return f"""<section class="hero">
-<div class="eyebrow">turing electronic FX platform &middot; core e-trading</div>
+<div class="eyebrow">flash electronic FX platform &middot; core e-trading</div>
 <h1>Market making &amp; execution</h1>
 <p class="lead">Takes a composed spot ladder and a forward curve, shapes them into client price ladders,
 streams them over FIX, the bank's own portal and hosted venues, accepts client deals against those prices,
@@ -368,7 +368,7 @@ def print_page(docs: list[Doc], css: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{PROJECT} - Design</title><style>{css}</style></head>
 <body class="print-doc">
-<section class="cover"><div class="cover-band"></div><div class="eyebrow">turing electronic FX platform</div>
+<section class="cover"><div class="cover-band"></div><div class="eyebrow">flash electronic FX platform</div>
 <h1>{PROJECT}</h1><p class="subtitle">Market making &amp; execution &mdash; design set</p>
 <p class="meta">Design phase &middot; Draft v0.1 &middot; build {dt.date.today().isoformat()}</p></section>
 <section class="toc-page"><h2>Contents</h2><ol class="contents">{toc}</ol></section>

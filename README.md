@@ -1,13 +1,13 @@
-# turing-efx
+# flash-efx
 
-Electronic FX market making and execution for the Turing platform.
+Electronic FX market making and execution for the Flash platform.
 
 > **Status: thin slice.** One EUR/USD streaming path works end to end: mock upstream, quote engine, client price cache, deal vetting, trade booker, mock settlement and reconciliation, over FIX.
 
 ## What it does
 
 A bank's FX desk streams prices to clients, answers their requests for quote, and takes their deals, all
-within milliseconds and all against prices it is willing to stand behind. turing-efx is the part of the
+within milliseconds and all against prices it is willing to stand behind. flash-efx is the part of the
 platform that does this, from a composed spot price onwards:
 
 1. **Takes in the market view.** The spot rate composer receives the core price ladder from the quant
@@ -29,7 +29,7 @@ platform that does this, from a composed spot price onwards:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/design/diagrams/architecture-dark.svg">
-  <img alt="turing-efx architecture stack" src="docs/design/diagrams/architecture-light.svg">
+  <img alt="flash-efx architecture stack" src="docs/design/diagrams/architecture-light.svg">
 </picture>
 
 Prices flow from top to bottom. Each tier talks to the next only through named conduit channels, so any
@@ -68,7 +68,7 @@ and dealer intervention sit beside the core; deals leave it downwards to deal ca
 |---|---|
 | Everything from the spot rate composer onwards: market-making core, forward pricing, dealer intervention, deal capture, reference config, the three gateways and their UIs | Aggregation, quant models, cross-rate construction (**quant repo**) · exposure, hedge model, auto-hedger (**hedging repo**, which talks to this platform only through the spot rate composer and the deal stream) · settlement and back office |
 
-**Design:** [HTML site](docs/design/site/index.html) · [PDF](docs/design/pdf/turing-efx-design.pdf) · [Markdown sources](docs/design/README.md)
+**Design:** [HTML site](docs/design/site/index.html) · [PDF](docs/design/pdf/flash-efx-design.pdf) · [Markdown sources](docs/design/README.md)
 
 ## Components
 
@@ -137,7 +137,7 @@ every 10 seconds. Queues are written under `data/`, delete it for a clean start.
 | FIX 4.4 gateway (35=V/W/Y, 35=D/8) and the FIX test client | `fix-client-gateway`, `simulators/fix-test-client` |
 | Wiring and end to end tests | `devstack/wiring`, `devstack/launcher` |
 
-Reference config for the slice is `config/turing-efx.yaml` (client ACME on session ACME-FIX).
+Reference config for the slice is `config/flash-efx.yaml` (client ACME on session ACME-FIX).
 
 ## Building the design set
 
