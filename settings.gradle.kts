@@ -3,6 +3,7 @@ rootProject.name = "turing-efx"
 include(
     "common:conduit:conduit-api",
     "common:conduit:conduit-inmem",
+    "common:conduit:conduit-chronicle",
     "common:chrono",
     "common:domain",
 )
