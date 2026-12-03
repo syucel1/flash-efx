@@ -7,4 +7,5 @@ include(
     "common:chrono",
     "common:domain",
     "common:refdata-client",
+    "simulators:upstream-sim",
 )
