@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1013 1017.0" width="1013" height="1017.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1013" height="1017.0" fill="#ffffff"/>
+<defs>
+<marker id="a-stream" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+<marker id="a-price" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a-deal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker>
+<marker id="a-client" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="a-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="a-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+<marker id="a-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0d9488"/></marker>
+<marker id="a-ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="24" y="16" width="965" height="105.5" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="40" y="40" font-size="13.5" font-weight="650" fill="#475569">Pricing inputs</text>
+<rect x="24" y="179.5" width="965" height="136.5" rx="14" fill="#fff5f9" stroke="#db2777" stroke-width="1.8"/>
+<text x="40" y="203.5" font-size="13.5" font-weight="650" fill="#9d174d">Band graph<tspan font-weight="400" font-size="11.5" dx="8">one per pair · batch fenced</tspan></text>
+<rect x="24" y="374.0" width="965" height="121.0" rx="14" fill="#fff5f9" stroke="#db2777" stroke-width="1.8"/>
+<text x="40" y="398.0" font-size="13.5" font-weight="650" fill="#9d174d">Distribution graph<tspan font-weight="400" font-size="11.5" dx="8">one per channel and pair</tspan></text>
+<rect x="24" y="553.0" width="965" height="121.0" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="40" y="577.0" font-size="13.5" font-weight="650" fill="#475569">Quote handling</text>
+<rect x="24" y="732.0" width="965" height="121.0" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="40" y="756.0" font-size="13.5" font-weight="650" fill="#475569">Dispatch</text>
+<rect x="24" y="911.0" width="965" height="90.0" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="40" y="935.0" font-size="13.5" font-weight="650" fill="#475569">Distribution</text>
+<path d="M253.4 99.5 C253.4 157.5 188.8 157.5 188.8 215.5" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M281.7 255.8 L335.7 255.8" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M656.3 255.8 L710.3 255.8" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M814.7 294.0 C814.7 352.0 869.2 352.0 869.2 410.0" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M773.1 442.5 L719.1 442.5" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M531.3 442.5 L477.3 442.5" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M314.8 442.5 L260.8 442.5" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M495.2 99.5 V150.5 H12.0 V353.0 H395.1 V410.0" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M748.3 99.5 V150.5 H1001.0 V353.0 H624.2 V410.0" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#a-control)"/>
+<path d="M153.3 473.0 C153.3 531.0 267.9 531.0 267.9 589.0" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M343.7 621.5 L397.7 621.5" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M579.1 621.5 L633.1 621.5" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M728.0 652.0 C728.0 710.0 736.7 710.0 736.7 768.0" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M637.5 800.5 L583.5 800.5" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M383.0 800.5 L329.0 800.5" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M214.5 831.0 C214.5 889.0 256.9 889.0 256.9 947.0" fill="none" stroke="#d97706" stroke-width="1.7" marker-end="url(#a-client)"/>
+<path d="M252.0 831.0 C252.0 889.0 510.7 889.0 510.7 947.0" fill="none" stroke="#d97706" stroke-width="1.7" marker-end="url(#a-client)"/>
+<path d="M289.5 831.0 C289.5 889.0 760.3 889.0 760.3 947.0" fill="none" stroke="#d97706" stroke-width="1.7" marker-end="url(#a-client)"/>
+<rect x="163.7" y="54.0" width="179.5" height="45.5" rx="10" fill="#e8f1fe" stroke="#2563eb" stroke-width="1.7"/>
+<text x="253.4" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#1e3a8a">spot ladder</text>
+<text x="253.4" y="91.0" text-anchor="middle" font-size="11.5" fill="#1e40af">from spot-rate-composer</text>
+<rect x="399.2" y="54.0" width="192.1" height="45.5" rx="10" fill="#e8f1fe" stroke="#2563eb" stroke-width="1.7"/>
+<text x="495.2" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#1e3a8a">forward points</text>
+<text x="495.2" y="91.0" text-anchor="middle" font-size="11.5" fill="#1e40af">from forward-curve-engine</text>
+<rect x="647.3" y="54.0" width="202.0" height="45.5" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="748.3" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">ladder subscriptions</text>
+<text x="748.3" y="91.0" text-anchor="middle" font-size="11.5" fill="#9d174d">from request intake</text>
+<rect x="95.9" y="217.5" width="185.8" height="76.5" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="188.8" y="253.0" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">BandRouter</text>
+<text x="188.8" y="270.0" text-anchor="middle" font-size="11.5" fill="#9d174d">copy ladder · mid anchor</text>
+<rect x="337.7" y="217.5" width="318.6" height="76.5" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="497.0" y="237.5" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">Band lanes</text>
+<text x="497.0" y="254.5" text-anchor="middle" font-size="11.5" fill="#9d174d">SpreadScaler · BandSkew · InsideMarketFloor</text>
+<text x="497.0" y="270.0" text-anchor="middle" font-size="11.5" fill="#9d174d">WideningOverlay · HalfSpreadBalancer</text>
+<text x="497.0" y="285.5" text-anchor="middle" font-size="11.5" fill="#9d174d">PullOverlay · AvailabilityDecay · TickAligner</text>
+<rect x="712.3" y="217.5" width="204.8" height="76.5" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="814.7" y="253.0" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">BandEmitter</text>
+<text x="814.7" y="270.0" text-anchor="middle" font-size="11.5" fill="#9d174d">liveness · duplicate window</text>
+<rect x="47.7" y="412.0" width="211.1" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="153.3" y="432.0" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">SafetyGate</text>
+<text x="153.3" y="449.0" text-anchor="middle" font-size="11.5" fill="#9d174d">crossed · spread · mid · age</text>
+<text x="153.3" y="464.5" text-anchor="middle" font-size="11.5" fill="#9d174d">tick alignment</text>
+<rect x="314.8" y="412.0" width="160.5" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="395.1" y="439.8" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">ForwardComposer</text>
+<text x="395.1" y="456.8" text-anchor="middle" font-size="11.5" fill="#9d174d">outright / swap legs</text>
+<rect x="531.3" y="412.0" width="185.8" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="624.2" y="439.8" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">AmountInterpolator</text>
+<text x="624.2" y="456.8" text-anchor="middle" font-size="11.5" fill="#9d174d">exact subscribed amounts</text>
+<rect x="773.1" y="412.0" width="192.1" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="869.2" y="439.8" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">ProfileCutter</text>
+<text x="869.2" y="456.8" text-anchor="middle" font-size="11.5" fill="#9d174d">channel size-ladder rungs</text>
+<rect x="192.1" y="591.0" width="151.6" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="267.9" y="618.8" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">FlowClassifier</text>
+<text x="267.9" y="635.8" text-anchor="middle" font-size="11.5" fill="#9d174d">RFQ or stream</text>
+<rect x="399.7" y="591.0" width="179.5" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="489.4" y="611.0" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">Quote builder</text>
+<text x="489.4" y="628.0" text-anchor="middle" font-size="11.5" fill="#9d174d">quote key</text>
+<text x="489.4" y="643.5" text-anchor="middle" font-size="11.5" fill="#9d174d">indicative RFQ → dealer</text>
+<path d="M635.1375 599.0 a92.9 8 0 0 1 185.8 0 v45.0 a92.9 8 0 0 1 -185.8 0 z" fill="#f1ecfe" stroke="#7c3aed" stroke-width="1.7"/><path d="M635.1375 599.0 a92.9 8 0 0 0 185.8 0" fill="none" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="728.0" y="611.0" text-anchor="middle" font-size="14" font-weight="650" fill="#4c1d95">QuoteRingCache</text>
+<text x="728.0" y="628.0" text-anchor="middle" font-size="11.5" fill="#5b21b6">1024 slots</text>
+<text x="728.0" y="643.5" text-anchor="middle" font-size="11.5" fill="#5b21b6">per channel + instrument</text>
+<rect x="177.0" y="770.0" width="150.0" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="252.0" y="797.8" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">QuoteFanout</text>
+<text x="252.0" y="814.8" text-anchor="middle" font-size="11.5" fill="#9d174d">per gateway</text>
+<rect x="383.0" y="770.0" width="198.5" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="482.3" y="790.0" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">Outbound guards</text>
+<text x="482.3" y="807.0" text-anchor="middle" font-size="11.5" fill="#9d174d">message rate · open quotes</text>
+<text x="482.3" y="822.5" text-anchor="middle" font-size="11.5" fill="#9d174d">net amount · price vs mid</text>
+<rect x="637.5" y="770.0" width="198.5" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="736.7" y="797.8" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">DispatchContext</text>
+<text x="736.7" y="814.8" text-anchor="middle" font-size="11.5" fill="#9d174d">bulk quote · crossed check</text>
+<rect x="164.3" y="949.0" width="185.2" height="30.0" rx="10" fill="#fff4e0" stroke="#d97706" stroke-width="1.7"/>
+<text x="256.9" y="969.0" text-anchor="middle" font-size="14" font-weight="650" fill="#78350f">fix-client-gateway</text>
+<rect x="405.5" y="949.0" width="210.4" height="30.0" rx="10" fill="#fff4e0" stroke="#d97706" stroke-width="1.7"/>
+<text x="510.7" y="969.0" text-anchor="middle" font-size="14" font-weight="650" fill="#78350f">client-portal-gateway</text>
+<rect x="671.9" y="949.0" width="176.8" height="30.0" rx="10" fill="#fff4e0" stroke="#d97706" stroke-width="1.7"/>
+<text x="760.3" y="969.0" text-anchor="middle" font-size="14" font-weight="650" fill="#78350f">venue-api-gateway</text>
+<text x="229.1" y="161.5" font-size="11" fill="#334155" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">spot ladder</text>
+<text x="850.0" y="356.0" font-size="11" fill="#334155" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">band ladder</text>
+<text x="25.0" y="251.8" font-size="11" fill="#334155" text-anchor="middle" transform="rotate(-90 25.0 251.8)" stroke="#ffffff" stroke-width="4" paint-order="stroke">forward points</text>
+<text x="988.0" y="251.8" font-size="11" fill="#334155" text-anchor="middle" transform="rotate(-90 988.0 251.8)" stroke="#ffffff" stroke-width="4" paint-order="stroke">amounts</text>
+<text x="218.6" y="535.0" font-size="11" fill="#334155" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">client ladder</text>
+<text x="740.4" y="714.0" font-size="11" fill="#334155" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">quote</text>
+</svg>

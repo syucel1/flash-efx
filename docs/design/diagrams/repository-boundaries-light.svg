@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1301 612.5" width="1301" height="612.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1301" height="612.5" fill="#ffffff"/>
+<defs>
+<marker id="a-stream" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+<marker id="a-price" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a-deal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker>
+<marker id="a-client" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="a-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="a-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+<marker id="a-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0d9488"/></marker>
+<marker id="a-ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="24" y="16" width="1253" height="90.0" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="40" y="40" font-size="13.5" font-weight="650" fill="#475569">turing-efx-quant<tspan font-weight="400" font-size="11.5" dx="8">quant team</tspan></text>
+<rect x="24" y="164.0" width="1253" height="121.0" rx="14" fill="#fff5f9" stroke="#db2777" stroke-width="1.8"/>
+<text x="40" y="188.0" font-size="13.5" font-weight="650" fill="#9d174d">turing-efx<tspan font-weight="400" font-size="11.5" dx="8">this repository · core e-trading team</tspan></text>
+<rect x="24" y="343.0" width="1253" height="90.0" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="40" y="367.0" font-size="13.5" font-weight="650" fill="#475569">turing-efx-hedging<tspan font-weight="400" font-size="11.5" dx="8">hedging team</tspan></text>
+<rect x="24" y="491.0" width="1253" height="105.5" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="40" y="515.0" font-size="13.5" font-weight="650" fill="#475569">Settlement &amp; back office<tspan font-weight="400" font-size="11.5" dx="8">operations technology</tspan></text>
+<path d="M658.9 84.0 C658.9 142.0 122.2 142.0 122.2 200.0" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M439.5 381.0 C439.5 323.0 196.7 323.0 196.7 265.0" fill="none" stroke="#2563eb" stroke-width="1.7" marker-end="url(#a-price)"/>
+<path d="M891.1 263.0 C891.1 321.0 856.5 321.0 856.5 379.0" fill="none" stroke="#16a34a" stroke-width="1.7" marker-end="url(#a-deal)"/>
+<path d="M927.5 263.0 V314.0 H1289.0 V470.0 H650.5 V527.0" fill="none" stroke="#16a34a" stroke-width="1.7" marker-end="url(#a-deal)"/>
+<rect x="257.9" y="54.0" width="244.0" height="30.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="379.9" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#334155">Aggregation &amp; market data</text>
+<rect x="557.9" y="54.0" width="202.0" height="30.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="658.9" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#334155">Quant pricing models</text>
+<rect x="815.9" y="54.0" width="227.2" height="30.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="929.5" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#334155">Cross-rate construction</text>
+<rect x="47.6" y="202.0" width="223.8" height="61.0" rx="10" fill="#e8f1fe" stroke="#2563eb" stroke-width="1.7"/>
+<text x="159.5" y="222.0" text-anchor="middle" font-size="14" font-weight="650" fill="#1e3a8a">Pricing inputs</text>
+<text x="159.5" y="239.0" text-anchor="middle" font-size="11.5" fill="#1e40af">spot-rate-composer</text>
+<text x="159.5" y="254.5" text-anchor="middle" font-size="11.5" fill="#1e40af">forward-curve-engine + console</text>
+<rect x="327.3" y="202.0" width="185.2" height="61.0" rx="10" fill="#fde9f2" stroke="#db2777" stroke-width="1.7"/>
+<text x="419.9" y="222.0" text-anchor="middle" font-size="14" font-weight="650" fill="#831843">market-making-core</text>
+<text x="419.9" y="239.0" text-anchor="middle" font-size="11.5" fill="#9d174d">quote-engine</text>
+<text x="419.9" y="254.5" text-anchor="middle" font-size="11.5" fill="#9d174d">deal-engine</text>
+<rect x="568.5" y="202.0" width="193.6" height="61.0" rx="10" fill="#e6fbf7" stroke="#0d9488" stroke-width="1.7"/>
+<text x="665.3" y="229.8" text-anchor="middle" font-size="14" font-weight="650" fill="#134e4a">Dealer intervention</text>
+<text x="665.3" y="246.8" text-anchor="middle" font-size="11.5" fill="#115e59">service + console</text>
+<rect x="818.1" y="202.0" width="218.8" height="61.0" rx="10" fill="#e9fbef" stroke="#16a34a" stroke-width="1.7"/>
+<text x="927.5" y="222.0" text-anchor="middle" font-size="14" font-weight="650" fill="#14532d">Post-trade &amp; reference</text>
+<text x="927.5" y="239.0" text-anchor="middle" font-size="11.5" fill="#166534">deal-capture-service</text>
+<text x="927.5" y="254.5" text-anchor="middle" font-size="11.5" fill="#166534">reference-config + console</text>
+<rect x="1092.9" y="202.0" width="160.5" height="61.0" rx="10" fill="#fff4e0" stroke="#d97706" stroke-width="1.7"/>
+<text x="1173.2" y="222.0" text-anchor="middle" font-size="14" font-weight="650" fill="#78350f">Distribution</text>
+<text x="1173.2" y="239.0" text-anchor="middle" font-size="11.5" fill="#92400e">fix · portal · venue</text>
+<text x="1173.2" y="254.5" text-anchor="middle" font-size="11.5" fill="#92400e">gateways</text>
+<rect x="364.5" y="381.0" width="150.0" height="30.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="439.5" y="401.0" text-anchor="middle" font-size="14" font-weight="650" fill="#334155">Auto-hedger</text>
+<rect x="570.5" y="381.0" width="150.0" height="30.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="645.5" y="401.0" text-anchor="middle" font-size="14" font-weight="650" fill="#334155">Hedge model</text>
+<rect x="776.5" y="381.0" width="160.0" height="30.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="856.5" y="401.0" text-anchor="middle" font-size="14" font-weight="650" fill="#334155">Exposure server</text>
+<rect x="557.9" y="529.0" width="185.2" height="45.5" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="650.5" y="549.0" text-anchor="middle" font-size="14" font-weight="650" fill="#334155">Settlement systems</text>
+<text x="650.5" y="566.0" text-anchor="middle" font-size="11.5" fill="#64748b">consume deal documents</text>
+<text x="398.5" y="146.0" font-size="11" fill="#334155" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">core ladder</text>
+<text x="326.1" y="327.0" font-size="11" fill="#334155" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">skew signals</text>
+<text x="881.8" y="325.0" font-size="11" fill="#334155" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">deal stream</text>
+<text x="1276.0" y="392.0" font-size="11" fill="#334155" text-anchor="middle" transform="rotate(-90 1276.0 392.0)" stroke="#ffffff" stroke-width="4" paint-order="stroke">deal documents</text>
+</svg>
