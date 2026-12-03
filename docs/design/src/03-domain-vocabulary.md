@@ -1,13 +1,12 @@
----
-title: "03 · Domain Vocabulary and Shared Model"
-subtitle: "turing-efx design phase"
----
+# 03 · Domain Vocabulary and Shared Model
 
-# 1. Why a vocabulary
+> turing-efx design phase
+
+## 1. Why a vocabulary
 
 Every component, class and message in turing-efx uses the terms below. One word means one thing. New terms are added here first, then used in code.
 
-# 2. Pricing terms
+## 2. Pricing terms
 
 | Term | Meaning |
 |---|---|
@@ -26,7 +25,7 @@ Every component, class and message in turing-efx uses the terms below. One word 
 | **Forward points** | Points per tenor from `forward-curve-engine`, added to spot for outrights and swaps. |
 | **Indicative** | A ladder or rung that may be shown but not dealt on. |
 
-# 3. Request and quote terms
+## 3. Request and quote terms
 
 | Term | Meaning |
 |---|---|
@@ -40,7 +39,7 @@ Every component, class and message in turing-efx uses the terms below. One word 
 | **Ticket** | A quote request handed to dealers through `dealer-intervention-service`. |
 | **Desk roster** | Which dealers cover which pair, product and region, in priority order. |
 
-# 4. Deal terms
+## 4. Deal terms
 
 | Term | Meaning |
 |---|---|
@@ -54,19 +53,10 @@ Every component, class and message in turing-efx uses the terms below. One word 
 | **Deal** | An accepted order with all price components, ready for capture. |
 | **Deal document** | The serialised deal (XML) handed to settlement. |
 
-# 5. Shared model (`common/domain`)
+## 5. Shared model (`common/domain`)
 
 ```mermaid
 classDiagram
-  class CurrencyPair { base; term; pipPrecision; tickSize }
-  class Instrument { pair; product: SPOT|OUTRIGHT|SWAP|NDF; nearTenor; farTenor }
-  class Rung { size; bid; ask; bidAvail; askAvail; tradable }
-  class PriceLadder { pair; band; mid; rungs[]; seq; sourceTimeNanos; indicative }
-  class ClientLadder { channel; instrument; rungs[]; quoteKey; validUntilNanos }
-  class QuoteRequest { requestKey; clientRequestId; account; channel; instrument; amounts; kind: RFQ|STREAM; route }
-  class Quote { quoteKey; requestKey; side legs; prices; validUntil }
-  class Order { orderKey; account; quoteKey?; type: QUOTED|LIMIT|MARKET; side; amount; limitPrice? }
-  class Deal { dealKey; order; legs; allInRates; spotRate; forwardPoints; acceptedAt }
   PriceLadder "1" o-- "*" Rung
   ClientLadder "1" o-- "*" Rung
   Instrument --> CurrencyPair
@@ -78,7 +68,7 @@ classDiagram
 
 All model types are flyweights over off-heap buffers on the hot path, with a separate plain-object form for UIs and tests.
 
-# 6. Keys and identifiers
+## 6. Keys and identifiers
 
 turing-efx generates its own identifiers; client identifiers are kept as attributes only.
 

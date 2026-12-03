@@ -1,9 +1,8 @@
----
-title: "14 · Non-functional Design"
-subtitle: "threading · resilience · replay · observability · security"
----
+# 14 · Non-functional Design
 
-# 1. Threading model
+> threading · resilience · replay · observability · security
+
+## 1. Threading model
 
 | Component | Threads | Rule |
 |---|---|---|
@@ -15,7 +14,7 @@ subtitle: "threading · resilience · replay · observability · security"
 
 All hot-path loops are pinned to isolated cores and busy-spin; idle strategies are configurable per environment.
 
-# 2. Resilience
+## 2. Resilience
 
 ```mermaid
 flowchart LR
@@ -24,6 +23,10 @@ flowchart LR
   HB["heartbeat + lease"] --- P
   HB --- S
   S -->|lease lost by primary| PR["promote:<br/>finish replay, take writer role"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef msg fill:#eef0ff,stroke:#4f46e5,color:#312e81
+  class P,S,HB,PR core
+  class J msg
 ```
 
 * **Primary + warm standby** per core component, both reading the same input journals.
@@ -32,13 +35,13 @@ flowchart LR
 * Gateways reconnect sessions; FIX sequence state is persisted.
 * On any doubt about price state after failover, the core starts with all ladders **indicative** until fresh spot ladders arrive.
 
-# 3. Determinism and replay
+## 3. Determinism and replay
 
 * Every input to the core (spot ladders, forward points, desk controls, config deltas, requests, orders, dealer events, clock ticks) is journalled.
 * Business code reads time only from `common/chrono`, never from the system clock, so a replay reproduces every decision.
 * A **replay harness** runs a day's journal through a component with the in-memory conduit binding and compares outputs.
 
-# 4. Observability
+## 4. Observability
 
 | Signal | Detail |
 |---|---|
@@ -47,14 +50,14 @@ flowchart LR
 | Health | Per component: role, lag behind journal, loop duty cycle, back-pressure counts. |
 | Alerts | Safety gate failures, stale inputs, guard trips, lane backlog, failover. |
 
-# 5. Security and entitlements
+## 5. Security and entitlements
 
 * UIs authenticate through the bank's single sign-on; roles: viewer, dealer, desk head, config editor, config approver, operations.
 * Every UI action carries the user identity into the audit stream.
 * Gateways authenticate sessions and map them to accounts; entitlement is checked at intake and again in vetting.
 * Configuration changes above a risk level need a second approver.
 
-# 6. Testing strategy
+## 6. Testing strategy
 
 | Level | Approach |
 |---|---|

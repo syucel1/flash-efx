@@ -1,9 +1,8 @@
----
-title: "13 · Client Gateways"
-subtitle: "fix-client-gateway · client-portal-gateway · venue-api-gateway"
----
+# 13 · Client Gateways
 
-# 1. Summary
+> fix-client-gateway · client-portal-gateway · venue-api-gateway
+
+## 1. Summary
 
 Three gateways connect clients to the market-making core. They share one design: **protocol adapter → translator → conduit**. Gateways hold session state only; they make no pricing or deal decisions.
 
@@ -16,9 +15,11 @@ flowchart LR
   TR --> AD
   AD --> EXT
   SM["SessionManager<br/>logon · heartbeat · sequence ·<br/>entitlement · throttle"] --- AD
+  classDef gateway fill:#fff4e0,stroke:#d97706,color:#78350f
+  class EXT,AD,TR,IN,OUT,SM gateway
 ```
 
-# 2. The three gateways
+## 2. The three gateways
 
 | | fix-client-gateway | client-portal-gateway | venue-api-gateway |
 |---|---|---|---|
@@ -28,7 +29,7 @@ flowchart LR
 | Session state | Sequence numbers, resend store | User sessions, subscriptions | Venue sessions, venue quote ids ↔ quote keys |
 | Conflation | None (every quote) | Per user, configurable | Per venue limits |
 
-# 3. FIX mapping (core subset)
+## 3. FIX mapping (core subset)
 
 | Flow | Inbound | Outbound |
 |---|---|---|
@@ -37,7 +38,7 @@ flowchart LR
 | RFQ response | QuoteResponse (AJ): hit/lift or pass | — |
 | Order | NewOrderSingle (D): previously quoted, limit, market | ExecutionReport (8): pending new, new, fill, reject |
 
-# 4. Shared gateway kit (`common`)
+## 4. Shared gateway kit (`common`)
 
 * Session manager with entitlement check against refdata client.
 * Inbound throttles (per session message rate).

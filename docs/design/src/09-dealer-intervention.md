@@ -1,33 +1,19 @@
----
-title: "09 · Dealer Intervention — Service and Console"
-subtitle: "dealer-intervention-service · dealer-intervention-console"
----
+# 09 · Dealer Intervention — Service and Console
 
-# 1. Summary
+> dealer-intervention-service · dealer-intervention-console
+
+## 1. Summary
 
 When a request needs a human (document 06, section 4), the quote engine publishes a **ticket**. `dealer-intervention-service` offers it to the dealers on the **desk roster** for that pair and product, relays each dealer action back to the core, and keeps the console in sync. The console lets a dealer **claim**, **price**, **pass**, **withdraw** and **confirm** tickets, and shows the live **RFQ watch** and deal blotter.
 
-# 2. Components
+## 2. Components
 
-```mermaid
-flowchart LR
-  QE["<b>quote-engine</b><br/>TicketBuilder · TicketRegistry<br/>DealerEventProcessor"]
-  DIS["<b>dealer-intervention-service</b><br/>TicketInbox → DeskRoster → TicketOffer<br/>ConsoleSessionHub · DealerActionHandler"]
-  UI["<b>dealer-intervention-console</b><br/>ticket list · pricing ticket<br/>RFQ watch · deal blotter"]
-  DE["<b>deal-engine</b>"]
-  RC["<b>reference-config-service</b>"]
-  QE -->|ticket| DIS
-  DIS -->|"dealer prices<br/>(low-latency stream)"| QE
-  DIS -->|"dealer state events"| QE
-  DIS <-->|"offers / actions<br/>(WebSocket)"| UI
-  QE -->|"confirm / decline"| DE
-  RC -->|desk roster| DIS
-```
+![Dealer intervention components](../diagrams/dealer-intervention-light.svg)
 
 * **DeskRoster** returns the dealers covering a pair, product and region in priority order (e.g. EUR/USD spot: dealer 1, 2, 3). It is reference data maintained in `reference-config-console`.
 * Dealer prices go on a separate low-latency stream; all other dealer actions are state events. Both are processed by the **DealerEventProcessor** in the quote engine, per product.
 
-# 3. Ticket lifecycle
+## 3. Ticket lifecycle
 
 ```mermaid
 stateDiagram-v2
@@ -49,9 +35,9 @@ stateDiagram-v2
   Declined --> [*]
 ```
 
-# 4. Message flows
+## 4. Message flows
 
-## 4.1 Priced and accepted
+### 4.1 Priced and accepted
 
 ```mermaid
 sequenceDiagram
@@ -71,7 +57,7 @@ sequenceDiagram
   DIS->>UI: TicketClosed
 ```
 
-## 4.2 Passed (no dealer, or dealer passes)
+### 4.2 Passed (no dealer, or dealer passes)
 
 ```mermaid
 sequenceDiagram
@@ -87,7 +73,7 @@ sequenceDiagram
   DIS->>UI: TicketClosed
 ```
 
-## 4.3 Client cancels
+### 4.3 Client cancels
 
 ```mermaid
 sequenceDiagram
@@ -103,7 +89,7 @@ sequenceDiagram
   DIS->>UI: TicketCancelled
 ```
 
-## 4.4 Dealer withdraws price
+### 4.4 Dealer withdraws price
 
 ```mermaid
 sequenceDiagram
@@ -121,7 +107,7 @@ sequenceDiagram
   DIS->>UI: TicketClosed
 ```
 
-# 5. Core-side handling of dealer events
+## 5. Core-side handling of dealer events
 
 ```mermaid
 flowchart TB
@@ -134,9 +120,13 @@ flowchart TB
   PS -- no --> QH["quote handling<br/>(document 07)"]
   K -- "CONFIRMED / DECLINED" --> C3["dispatch to deal-engine lane<br/>(external event)"]
   K -- "WITHDRAWN / PASSED" --> C4["cancel quote, tear down"]
+  classDef human fill:#e6fbf7,stroke:#0d9488,color:#134e4a
+  classDef warn fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class IN,DEP,K,C1,C2,PS,QH,C3 human
+  class RJ,C4 warn
 ```
 
-# 6. Console screens
+## 6. Console screens
 
 | Screen | Purpose |
 |---|---|
@@ -145,7 +135,7 @@ flowchart TB
 | RFQ watch | Every in-flight RFQ (auto and dealer) with state: opened, priced, declined, client passed, expired, filled. |
 | Deal blotter | Completed requests and deals, with all price fields and reject reasons. |
 
-# 7. Timers and rules
+## 7. Timers and rules
 
 | Timer | Default | Effect |
 |---|---|---|

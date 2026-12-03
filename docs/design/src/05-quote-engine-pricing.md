@@ -1,9 +1,8 @@
----
-title: "05 · Quote Engine — Pricing Pipeline"
-subtitle: "market-making-core/quote-engine"
----
+# 05 · Quote Engine — Pricing Pipeline
 
-# 1. Summary
+> market-making-core/quote-engine
+
+## 1. Summary
 
 The quote engine turns each **spot ladder** tick into **client ladders** for every channel that prices that pair. It does this in two graphs that run on the same single-threaded **pricing loop**:
 
@@ -12,7 +11,9 @@ The quote engine turns each **spot ladder** tick into **client ladders** for eve
 
 Graphs are built at start-up from reference config and rewired live when config changes.
 
-# 2. Wiring
+![Price path through the quote engine](../diagrams/price-path-light.svg)
+
+## 2. Wiring
 
 ```mermaid
 flowchart TB
@@ -26,12 +27,16 @@ flowchart TB
   BE --> D2["DistributionGraph&lt;channel B, pair&gt;"]
   BE --> D3["DistributionGraph&lt;channel C, pair&gt;"]
   D1 & D2 & D3 --> QH["Quote handling<br/>(document 07)"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef pricing fill:#e8f1fe,stroke:#2563eb,color:#1e3a8a
+  class BR,BF,B1,B2,B3,BE,D1,D2,D3,QH core
+  class SL pricing
 ```
 
 * **BandRouter** keeps, per pair, the bands configured for it and the amounts each band is subscribed for. It copies the incoming ladder and records the incoming mid as the **mid anchor**.
 * **BatchFence** opens a batch before the bands run and closes it after the last one, so a distribution graph never publishes a half-updated set of bands. Each batch has an incrementing batch id.
 
-# 3. Band lane nodes
+## 3. Band lane nodes
 
 Each band lane is an ordered list of nodes. Every node reads the ladder, writes the ladder, and may mark rungs indicative.
 
@@ -51,6 +56,10 @@ flowchart TB
   end
   N3 --> N4
   N6 --> N7
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef pricing fill:#e8f1fe,stroke:#2563eb,color:#1e3a8a
+  class N1,N2,N3,N4,N5,N6,N7,N8,N9 core
+  class IN pricing
 ```
 
 | # | Node | Input besides the ladder | What it does |
@@ -65,7 +74,7 @@ flowchart TB
 | 8 | **TickAligner** | Tick size, precision | Rounds the full spread, rounds the bid, then `ask = round(bid + fullSpread)`, so the spread never shrinks through rounding. |
 | 9 | **BandEmitter** | Liveness grace, duplicate window | Emits only if the upstream source is alive within its grace period and the ladder differs from the last one emitted inside the duplicate window. Otherwise marks the band indicative or skips. |
 
-# 4. Distribution graph nodes
+## 4. Distribution graph nodes
 
 ```mermaid
 flowchart TB
@@ -83,6 +92,10 @@ flowchart TB
   end
   C3 --> C4
   C6 --> C7
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef pricing fill:#e8f1fe,stroke:#2563eb,color:#1e3a8a
+  class BL,C1,C2,C3,C5,C6,C7,C8 core
+  class C4 pricing
 ```
 
 | Node | What it does |
@@ -96,14 +109,14 @@ flowchart TB
 | **SafetyGate** | Final check on every rung: bid < ask, spread within min/max for the pair, distance from mid anchor within limit, ladder age within limit. Any failure makes the rung indicative and raises an alert. No client price bypasses this node. |
 | **ClientLadderEmitter** | Respects the batch fence, then hands the ladder to quote handling. |
 
-# 5. When graphs compute
+## 5. When graphs compute
 
 | Channel kind | Rule |
 |---|---|
 | Streaming-only channels | Compute a pair only while at least one client subscribes to it. |
 | RFQ-capable channels | Always compute every configured pair **up to the AmountInterpolator**, so an RFQ can be priced the moment it arrives. Nodes after the interpolator run only for live subscriptions. |
 
-# 6. Subscription wiring
+## 6. Subscription wiring
 
 When a request subscribes (document 06), the pricing loop receives a **ladder subscription** event:
 
@@ -127,7 +140,7 @@ sequenceDiagram
 
 Unsubscribe is the reverse: the router finds the existing subscription, removes the amount and dispatch context, and publishes the change.
 
-# 7. Inputs that change the graph live
+## 7. Inputs that change the graph live
 
 | Change | Source | Effect |
 |---|---|---|
@@ -136,7 +149,7 @@ Unsubscribe is the reverse: the router finds the existing subscription, removes 
 | Tick size / precision | reference-config-service | TickAligner and ChannelTickAligner parameters swapped. |
 | New channel or pair | reference-config-service | Graph built off-loop, then swapped in at a batch boundary. |
 
-# 8. Performance targets (to confirm)
+## 8. Performance targets (to confirm)
 
 | Measure | Target |
 |---|---|

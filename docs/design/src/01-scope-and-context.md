@@ -1,55 +1,20 @@
----
-title: "01 · Scope, Context and Repository Boundaries"
-subtitle: "turing-efx design phase"
----
+# 01 · Scope, Context and Repository Boundaries
 
-# 1. Purpose
+> turing-efx design phase
+
+## 1. Purpose
 
 turing-efx is an electronic FX market-making and execution platform. It takes a composed spot price ladder and a forward curve, shapes them into client-specific price ladders, publishes them to clients over three distribution routes, accepts client deals against those prices, lets desk dealers step in on requests that need a human, and captures every accepted deal for downstream processing.
 
 This document fixes **what this repository builds**, **what it consumes from other repositories**, and **what it hands over** to them. Everything else in the design set hangs off these boundaries.
 
-# 2. The platform in one picture
+## 2. The platform in one picture
 
-```mermaid
-flowchart LR
-  subgraph UP["Upstream repositories (not built here)"]
-    QM["Quant pricing &amp; aggregation<br/>(core ladder feed)"]
-    HS["Hedging stack<br/>(exposure + auto-hedge)"]
-    BC["Broker curve feed"]
-  end
+![Repository boundaries](../diagrams/repository-boundaries-light.svg)
 
-  subgraph CORE["turing-efx (this repository)"]
-    SRC["spot-rate-composer"]
-    FCE["forward-curve-engine"]
-    MMC["market-making-core<br/>quote-engine + deal-engine"]
-    DIS["dealer-intervention-service"]
-    DCS["deal-capture-service"]
-    RCS["reference-config-service"]
-    GW["3 client gateways"]
-  end
+turing-efx sits between the quant repository (which supplies the core ladder) and the hedging repository (which supplies skew signals and consumes the deal stream). Settlement consumes deal documents. Nothing else crosses the boundary.
 
-  subgraph DOWN["Downstream (not built here)"]
-    SET["Settlement &amp; back office"]
-  end
-
-  CL["Clients"]
-
-  QM -->|core ladder| SRC
-  HS -->|skew signals| SRC
-  BC -->|curve points| FCE
-  SRC -->|spot ladder| MMC
-  FCE -->|forward points| MMC
-  MMC <-->|tickets / dealer prices| DIS
-  MMC -->|accepted deals| DCS
-  RCS -->|config snapshots| MMC
-  MMC <-->|quotes / requests / orders| GW
-  GW <--> CL
-  DCS -->|deal documents| SET
-  DCS -->|deal stream| HS
-```
-
-# 3. In scope
+## 3. In scope
 
 | Area | Component (directory) | Responsibility in one line |
 |---|---|---|
@@ -68,7 +33,7 @@ flowchart LR
 | Distribution | `venue-api-gateway` | Hosted venues and multi-dealer platforms reached through their APIs. |
 | Shared | `common/*` | Messaging abstraction (`conduit`), domain model, codecs, clocks, reference-config client, test kit. |
 
-# 4. Out of scope (other repositories / teams)
+## 4. Out of scope (other repositories / teams)
 
 | Area | Why it is outside | Interface with turing-efx |
 |---|---|---|
@@ -77,7 +42,7 @@ flowchart LR
 | Settlement, confirmations, back office | Owned by operations technology. | Consumes **deal documents** from the durable settlement hand-off queue. |
 | Venue connectivity for hedging | Part of the hedging stack. | None. |
 
-# 5. Proposed repository split
+## 5. Proposed repository split
 
 | # | Repository | Contents | Owner |
 |---|---|---|---|
@@ -88,7 +53,7 @@ flowchart LR
 
 Until a contracts repository exists, the schemas live in `common/domain` and `common/codec` here and are published as a versioned artifact for repositories 2 and 3.
 
-# 6. Design principles
+## 6. Design principles
 
 1. **One writer per piece of state.** Each ladder, quote cache and deal is mutated by exactly one thread; others read snapshots.
 2. **Transport is a detail.** Components speak to `conduit` interfaces; Chronicle Queue / Map first, Aeron later, with no business-code change.

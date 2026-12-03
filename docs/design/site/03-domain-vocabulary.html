@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Domain Vocabulary and Shared Model · turing-efx</title>
+<style>:root {
+  --bg:#0b0f15; --bg-2:#0f141c; --panel:#121924; --panel-2:#161f2c; --line:#212b3a; --line-2:#2c3849;
+  --fg:#e6edf3; --fg-2:#b6c2d1; --muted:#7f8ea3; --accent:#60a5fa; --accent-2:#f472b6;
+  --code-bg:#0d131c; --radius:12px;
+  --c-client:#94a3b8; --c-gateway:#f5a524; --c-core:#f472b6; --c-pricing:#60a5fa; --c-human:#2dd4bf;
+  --c-post:#4ade80; --c-ref:#a78bfa; --c-msg:#818cf8; --c-warn:#f87171;
+  --sans: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:76px; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:15.5px; line-height:1.7; -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+::selection { background:#5b2440; }
+
+.acc-client { --acc:var(--c-client); } .acc-gateway { --acc:var(--c-gateway); } .acc-core { --acc:var(--c-core); }
+.acc-pricing { --acc:var(--c-pricing); } .acc-human { --acc:var(--c-human); } .acc-post { --acc:var(--c-post); }
+.acc-ref { --acc:var(--c-ref); } .acc-msg { --acc:var(--c-msg); } .acc-warn { --acc:var(--c-warn); }
+
+/* progress + top bar */
+.progress { position:fixed; top:0; left:0; height:3px; width:0; z-index:60; background:linear-gradient(90deg,var(--c-pricing),var(--c-core),var(--c-gateway),var(--c-post)); }
+.topbar { position:sticky; top:0; z-index:50; height:60px; display:flex; align-items:center; gap:14px; padding:0 22px;
+  background:rgba(11,15,21,.82); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+.logo { display:flex; align-items:center; gap:10px; color:var(--fg); font-weight:650; letter-spacing:.2px; }
+.logo:hover { text-decoration:none; }
+.logo-mark { width:22px; height:22px; border-radius:6px; background:conic-gradient(from 210deg,var(--c-pricing),var(--c-core),var(--c-gateway),var(--c-post),var(--c-human),var(--c-pricing)); box-shadow:0 0 0 3px rgba(244,114,182,.14); }
+.pill { font-size:12px; color:var(--fg-2); border:1px solid var(--line-2); border-radius:999px; padding:2px 10px; background:var(--panel); }
+.spacer { flex:1; }
+.top-link { font-size:13.5px; color:var(--fg); border:1px solid var(--line-2); border-radius:8px; padding:6px 12px; background:var(--panel); }
+.top-link:hover { border-color:var(--accent); text-decoration:none; }
+.menu { display:none; background:none; border:1px solid var(--line-2); color:var(--fg); border-radius:8px; padding:4px 9px; font-size:16px; cursor:pointer; }
+
+/* layout */
+.layout { display:grid; grid-template-columns:280px minmax(0,1fr) 240px; max-width:1600px; margin:0 auto; }
+body.home .layout { grid-template-columns:280px minmax(0,1fr); }
+.sidebar { position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto; padding:20px 14px 40px; border-right:1px solid var(--line); }
+.sidebar ul { list-style:none; margin:0; padding:0; }
+.nav-group { margin:22px 10px 8px; font-size:11.5px; font-weight:650; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); }
+.nav-home, .nav-link { display:flex; gap:10px; align-items:baseline; padding:7px 10px; border-radius:8px; color:var(--fg-2); font-size:14px; line-height:1.4; border-left:2px solid transparent; }
+.nav-home { margin-top:14px; }
+.nav-link .num { flex:none; min-width:30px; font-family:var(--mono); font-size:11.5px; color:var(--acc,var(--muted)); }
+.nav-home:hover, .nav-link:hover { background:var(--panel); color:var(--fg); text-decoration:none; }
+.nav-home.current, .nav-link.current { background:var(--panel-2); color:var(--fg); border-left-color:var(--acc,var(--accent)); }
+.search input { width:100%; padding:9px 12px; border-radius:9px; border:1px solid var(--line-2); background:var(--panel); color:var(--fg); font:inherit; font-size:13.5px; outline:none; }
+.search input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(96,165,250,.15); }
+.results { margin-top:6px !important; }
+.results a { display:block; padding:6px 10px; border-radius:7px; font-size:13px; color:var(--fg-2); }
+.results a:hover { background:var(--panel); text-decoration:none; }
+.results .r-doc { font-family:var(--mono); font-size:11px; color:var(--muted); margin-right:8px; }
+
+.content { min-width:0; padding:34px 56px 80px; }
+.toc { position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto; padding:34px 18px 40px 6px; font-size:13px; }
+.toc-title { font-size:11.5px; font-weight:650; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.toc ul { list-style:none; margin:0; padding:0; border-left:1px solid var(--line); }
+.toc a { display:block; padding:4px 12px; color:var(--muted); margin-left:-1px; border-left:2px solid transparent; line-height:1.45; }
+.toc li.l3 a { padding-left:24px; font-size:12.5px; }
+.toc a:hover { color:var(--fg); text-decoration:none; }
+.toc a.active { color:var(--fg); border-left-color:var(--acc,var(--accent)); }
+
+/* typography */
+.crumb { display:flex; gap:10px; align-items:center; margin-bottom:10px; font-family:var(--mono); font-size:12px; color:var(--muted); }
+h1 { font-size:34px; line-height:1.25; margin:4px 0 14px; letter-spacing:-.4px; font-weight:700; }
+body.doc h1 { background:linear-gradient(90deg,var(--fg) 40%,var(--acc,var(--accent))); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h2 { font-size:23px; margin:46px 0 14px; letter-spacing:-.2px; font-weight:650; border-top:1px solid var(--line); padding-top:26px; }
+h3 { font-size:17.5px; margin:30px 0 10px; color:var(--fg); font-weight:620; }
+h2 + h3 { margin-top:16px; }
+p, li { color:var(--fg-2); }
+strong { color:var(--fg); font-weight:620; }
+hr { border:none; border-top:1px solid var(--line); margin:30px 0; }
+
+code { font-family:var(--mono); font-size:.86em; background:#18212e; color:#e9c46a; padding:1.5px 6px; border-radius:5px; border:1px solid #223044; }
+pre { position:relative; background:var(--code-bg); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; overflow-x:auto; line-height:1.55; box-shadow:inset 0 1px 0 rgba(255,255,255,.02); }
+pre code { background:none; border:none; padding:0; color:#d6deea; font-size:13px; }
+div.sourceCode { margin:16px 0; }
+code.sourceCode > span > a:first-child { display:none; }
+.sourceCode .kw, .sourceCode .cf { color:#c792ea; } .sourceCode .dt { color:#82aaff; } .sourceCode .st, .sourceCode .ch { color:#a5e075; }
+.sourceCode .dv, .sourceCode .fl, .sourceCode .bn { color:#f78c6c; } .sourceCode .co, .sourceCode .do { color:#6b7a90; font-style:italic; }
+.sourceCode .fu { color:#7fdbca; } .sourceCode .op { color:#89ddff; } .sourceCode .at, .sourceCode .an { color:#ffcb6b; }
+
+table { width:100%; border-collapse:separate; border-spacing:0; margin:18px 0; font-size:14px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:block; overflow-x:auto; }
+table > thead, table > tbody { display:table; width:100%; border-collapse:separate; border-spacing:0; }
+thead th { background:var(--panel-2); color:var(--fg); font-weight:620; font-size:12.5px; letter-spacing:.3px; text-transform:uppercase; }
+th, td { padding:10px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:nth-child(even) td { background:rgba(255,255,255,.015); }
+tbody tr:hover td { background:rgba(244,114,182,.05); }
+td { color:var(--fg-2); }
+
+blockquote { margin:18px 0; padding:12px 18px; border:1px solid var(--line); border-left:3px solid var(--acc,var(--accent)); border-radius:10px; background:linear-gradient(90deg,rgba(96,165,250,.07),transparent 70%); }
+blockquote p { margin:4px 0; color:var(--fg-2); }
+.crumb + h1 + blockquote { font-family:var(--mono); font-size:13px; }
+
+/* diagrams */
+figure.diagram { margin:22px 0; padding:22px; background:radial-gradient(ellipse at top,#131c29 0%,var(--bg-2) 70%); border:1px solid var(--line); border-radius:16px; text-align:center; overflow-x:auto; }
+figure.diagram svg { max-width:100%; height:auto; }
+figure.diagram.stack svg { width:100%; }
+figure.diagram figcaption { margin-top:10px; font-size:12.5px; color:var(--muted); }
+
+/* chips, pager, footer */
+.chip { display:inline-flex; align-items:center; gap:6px; padding:2px 10px; font-family:var(--sans); font-size:12px; color:var(--fg-2); border:1px solid var(--line-2); border-radius:999px; background:var(--panel); }
+.chip::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--acc,var(--accent)); box-shadow:0 0 8px var(--acc,var(--accent)); }
+.pager { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:56px; }
+.pager-card { display:flex; flex-direction:column; gap:4px; padding:16px 18px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); }
+.pager-card:hover { border-color:var(--accent); text-decoration:none; }
+.pager-card.next { text-align:right; }
+.pager-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.pager-title { color:var(--fg); font-weight:600; }
+footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+
+/* landing */
+.hero { position:relative; padding:46px 44px 38px; margin:6px 0 10px; border:1px solid var(--line); border-radius:20px; overflow:hidden;
+  background:radial-gradient(900px 300px at 0% 0%,rgba(96,165,250,.14),transparent 60%),
+             radial-gradient(700px 300px at 100% 0%,rgba(244,114,182,.16),transparent 60%),
+             radial-gradient(600px 300px at 60% 120%,rgba(245,165,36,.10),transparent 60%), var(--bg-2); }
+.eyebrow { font-family:var(--mono); font-size:12px; color:var(--c-core); letter-spacing:.6px; text-transform:uppercase; }
+.hero h1 { font-size:46px; margin:10px 0 12px; letter-spacing:-1px; background:linear-gradient(90deg,#fff,#b9c7ff 55%,#f9a8d4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lead { max-width:780px; font-size:17px; color:var(--fg-2); }
+.hero-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:26px 0 18px; }
+.hero-stats div { padding:14px 16px; border:1px solid var(--line-2); border-radius:12px; background:rgba(11,15,21,.55); }
+.hero-stats b { display:block; color:var(--fg); font-size:14.5px; font-weight:620; }
+.hero-stats span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; }
+.legend { display:flex; flex-wrap:wrap; gap:8px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; margin:16px 0 10px; }
+.card { position:relative; display:flex; flex-direction:column; gap:6px; padding:20px 20px 22px; border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; transition:transform .15s ease,border-color .15s ease; }
+.card::before { content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--acc); }
+.card::after { content:""; position:absolute; right:-40px; top:-40px; width:120px; height:120px; border-radius:50%; background:var(--acc); opacity:.07; }
+.card:hover { transform:translateY(-2px); border-color:var(--acc); text-decoration:none; }
+.card-num { font-family:var(--mono); font-size:12px; color:var(--acc); }
+.card-title { color:var(--fg); font-size:17px; font-weight:640; }
+.card-desc { color:var(--muted); font-size:13.5px; line-height:1.55; }
+
+/* responsive */
+@media (max-width:1200px) { .layout { grid-template-columns:260px minmax(0,1fr); } .toc { display:none; } }
+@media (max-width:860px) {
+  .layout, body.home .layout { grid-template-columns:minmax(0,1fr); }
+  .menu { display:inline-block; }
+  .sidebar { display:none; position:fixed; top:60px; left:0; width:290px; z-index:40; background:var(--bg); }
+  body.nav-open .sidebar { display:block; }
+  .content { padding:24px 20px 60px; }
+  .hero { padding:30px 22px; } .hero h1 { font-size:34px; } .hero-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pill { display:none; }
+}
+
+/* click to enlarge stacked diagrams */
+figure.diagram.stack { cursor:zoom-in; position:relative; }
+figure.diagram.stack::after { content:"click to enlarge"; position:absolute; top:10px; right:14px; font-size:11px; color:var(--muted); letter-spacing:.4px; }
+figure.diagram.stack.zoom { position:fixed; inset:16px; z-index:100; margin:0; overflow:auto; cursor:zoom-out; background:var(--bg-2); box-shadow:0 20px 80px rgba(0,0,0,.6); }
+figure.diagram.stack.zoom::after { content:"click or Esc to close"; position:fixed; top:26px; right:36px; }
+figure.diagram.stack.zoom svg { width:auto; max-width:none; min-width:1500px; height:auto; }
+body.zooming::before { content:""; position:fixed; inset:0; z-index:99; background:rgba(5,8,12,.75); }
+</style></head>
+<body class="doc acc-msg"><div class="progress" style="width: 0%;"></div><header class="topbar"><button class="menu" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button><a class="logo" href="index.html"><span class="logo-mark"></span>turing-efx</a><span class="pill">Design phase · Draft v0.1</span><span class="spacer"></span><a class="top-link" href="../pdf/turing-efx-design.pdf">Download PDF</a></header>
+<div class="layout"><nav class="sidebar" aria-label="Documentation"><div class="search"><input id="q" type="search" placeholder="Search headings..." autocomplete="off"><ul id="results" class="results"></ul></div><a class="nav-home" href="index.html">Home</a><div class="nav-group">Foundations</div><ul><li><a class="nav-link acc-client" href="01-scope-and-context.html"><span class="num">01</span><span>Scope, Context and Repository Boundaries</span></a></li><li><a class="nav-link acc-core" href="02-architecture-overview.html"><span class="num">02</span><span>Architecture Overview</span></a></li><li><a class="nav-link current acc-msg" href="03-domain-vocabulary.html"><span class="num">03</span><span>Domain Vocabulary and Shared Model</span></a></li><li><a class="nav-link acc-msg" href="04-conduit-messaging.html"><span class="num">04</span><span>Conduit — Messaging Abstraction</span></a></li></ul><div class="nav-group">Market-making core</div><ul><li><a class="nav-link acc-core" href="05-quote-engine-pricing.html"><span class="num">05</span><span>Quote Engine — Pricing Pipeline</span></a></li><li><a class="nav-link acc-core" href="06-request-intake-and-routing.html"><span class="num">06</span><span>Quote Request Intake and Routing</span></a></li><li><a class="nav-link acc-core" href="07-quote-cache-and-dispatch.html"><span class="num">07</span><span>Quote Handling, Quote Ring Cache and Dispatch</span></a></li><li><a class="nav-link acc-core" href="08-deal-engine-vetting.html"><span class="num">08</span><span>Deal Engine — Order Intake and Vetting Pipeline</span></a></li></ul><div class="nav-group">Around the core</div><ul><li><a class="nav-link acc-human" href="09-dealer-intervention.html"><span class="num">09</span><span>Dealer Intervention — Service and Console</span></a></li><li><a class="nav-link acc-pricing" href="10-spot-and-forward-pricing.html"><span class="num">10</span><span>Spot Rate Composer, Forward Curve Engine and Console</span></a></li><li><a class="nav-link acc-post" href="11-deal-capture.html"><span class="num">11</span><span>Deal Capture Service</span></a></li><li><a class="nav-link acc-ref" href="12-reference-config.html"><span class="num">12</span><span>Reference Config Service, Client Library and Console</span></a></li><li><a class="nav-link acc-gateway" href="13-client-gateways.html"><span class="num">13</span><span>Client Gateways</span></a></li></ul><div class="nav-group">Running it</div><ul><li><a class="nav-link acc-warn" href="14-non-functional-design.html"><span class="num">14</span><span>Non-functional Design</span></a></li><li><a class="nav-link acc-client" href="15-repository-layout-and-roadmap.html"><span class="num">15</span><span>Repository Layout, Roadmap and Open Questions</span></a></li></ul><div class="nav-group">Downloads</div><ul><li><a class="nav-link" href="../pdf/turing-efx-design.pdf"><span class="num">PDF</span><span>Full design set</span></a></li></ul></nav><main class="content"><div class="crumb"><span class="chip acc-msg">Foundations</span><span>03</span></div><h1 id="03--domain-vocabulary-and-shared-model">03 · Domain Vocabulary
+and Shared Model</h1>
+<blockquote>
+<p>turing-efx design phase</p>
+</blockquote>
+<h2 id="1-why-a-vocabulary">1. Why a vocabulary</h2>
+<p>Every component, class and message in turing-efx uses the terms
+below. One word means one thing. New terms are added here first, then
+used in code.</p>
+<h2 id="2-pricing-terms">2. Pricing terms</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Core ladder</strong></td>
+<td>Upstream two-way price per size rung for one pair, produced by the
+quant repository. Input only.</td>
+</tr>
+<tr class="even">
+<td><strong>Spot ladder</strong></td>
+<td>Core ladder after desk controls and hedge skews in
+<code>spot-rate-composer</code>. Input to the core.</td>
+</tr>
+<tr class="odd">
+<td><strong>Rung</strong></td>
+<td>One size level of a ladder: size, bid, ask, available amounts,
+tradable flag.</td>
+</tr>
+<tr class="even">
+<td><strong>Price ladder</strong></td>
+<td>A two-way price at several rungs (e.g. 1m, 2m, 5m, 10m). The unit
+that flows through pricing.</td>
+</tr>
+<tr class="odd">
+<td><strong>Band</strong></td>
+<td>A named pricing variant of a pair, e.g. a tighter band for direct
+clients and a wider band for venues. A band defines its source ladder,
+spread scale and controls.</td>
+</tr>
+<tr class="even">
+<td><strong>Band graph</strong></td>
+<td>The per-pair set of pricing nodes that turns the spot ladder into
+one ladder per band.</td>
+</tr>
+<tr class="odd">
+<td><strong>Channel</strong></td>
+<td>A distribution route to a group of clients (one gateway session
+group, one venue, the portal).</td>
+</tr>
+<tr class="even">
+<td><strong>Size-ladder profile</strong></td>
+<td>The rungs a channel is priced at for a pair, plus pair-level
+limits.</td>
+</tr>
+<tr class="odd">
+<td><strong>Distribution graph</strong></td>
+<td>The per-channel, per-pair set of nodes that turns a band ladder into
+the client ladder for that channel.</td>
+</tr>
+<tr class="even">
+<td><strong>Client ladder</strong></td>
+<td>Final ladder for one channel and pair, after the safety gate. What
+clients see.</td>
+</tr>
+<tr class="odd">
+<td><strong>Safety gate</strong></td>
+<td>The last node before any price leaves: crossed, stale, off-market
+and spread checks, then tick alignment.</td>
+</tr>
+<tr class="even">
+<td><strong>Mid anchor</strong></td>
+<td>The unbiased mid carried from the spot ladder, used by limits and
+deal checks.</td>
+</tr>
+<tr class="odd">
+<td><strong>Forward points</strong></td>
+<td>Points per tenor from <code>forward-curve-engine</code>, added to
+spot for outrights and swaps.</td>
+</tr>
+<tr class="even">
+<td><strong>Indicative</strong></td>
+<td>A ladder or rung that may be shown but not dealt on.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-request-and-quote-terms">3. Request and quote terms</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Quote request</strong></td>
+<td>A client asks for a price: RFQ (single response window) or stream
+(continuous).</td>
+</tr>
+<tr class="even">
+<td><strong>Request ledger</strong></td>
+<td>Store of live quote requests, keyed by client request id and
+internal request key.</td>
+</tr>
+<tr class="odd">
+<td><strong>Route decision</strong></td>
+<td>Auto pricing or dealer intervention, decided per request.</td>
+</tr>
+<tr class="even">
+<td><strong>Ladder subscription</strong></td>
+<td>A request's live attachment to the distribution graph for its pair,
+channel and amount.</td>
+</tr>
+<tr class="odd">
+<td><strong>Quote</strong></td>
+<td>One published client price with a <strong>quote key</strong>, a
+validity time and a link to its ladder.</td>
+</tr>
+<tr class="even">
+<td><strong>Quote ring cache</strong></td>
+<td>Per channel and instrument, a fixed-size ring of recent quotes used
+to look up the quote a deal refers to.</td>
+</tr>
+<tr class="odd">
+<td><strong>Bulk quote</strong></td>
+<td>One outbound message carrying all quotes for a request (spot: 2
+sides; forwards and swaps: more legs).</td>
+</tr>
+<tr class="even">
+<td><strong>Ticket</strong></td>
+<td>A quote request handed to dealers through
+<code>dealer-intervention-service</code>.</td>
+</tr>
+<tr class="odd">
+<td><strong>Desk roster</strong></td>
+<td>Which dealers cover which pair, product and region, in priority
+order.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-deal-terms">4. Deal terms</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Order</strong></td>
+<td>A client instruction to deal: on a quote key, at a limit, or at
+market.</td>
+</tr>
+<tr class="even">
+<td><strong>Vetting pipeline</strong></td>
+<td>Ordered rules a deal passes before acceptance.</td>
+</tr>
+<tr class="odd">
+<td><strong>Vetting lane</strong></td>
+<td>A single-threaded ring buffer that runs the pipeline. Several lanes
+run in parallel; a client sticks to one lane while it has a deal in
+flight.</td>
+</tr>
+<tr class="even">
+<td><strong>Hold window</strong></td>
+<td>The bounded wait (streaming only) before post-hold checks run.
+Configured per client.</td>
+</tr>
+<tr class="odd">
+<td><strong>Acceptance profile</strong></td>
+<td>Per client and product: max deal size, tolerance to mid, hold
+window, throttle.</td>
+</tr>
+<tr class="even">
+<td><strong>Exposure profile</strong></td>
+<td>Per client: spot, forward and tenor limits used in admission and
+vetting.</td>
+</tr>
+<tr class="odd">
+<td><strong>Flow limit</strong></td>
+<td>Cap on net flow per region and instrument over a period.</td>
+</tr>
+<tr class="even">
+<td><strong>Deal</strong></td>
+<td>An accepted order with all price components, ready for capture.</td>
+</tr>
+<tr class="odd">
+<td><strong>Deal document</strong></td>
+<td>The serialised deal (XML) handed to settlement.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-shared-model-commondomain">5. Shared model
+(<code>common/domain</code>)</h2>
+<figure class="diagram"><div class="mermaid" data-processed="true"><svg id="mermaid-1796315601064" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="classDiagram" style="max-width: 424.578125px;" viewBox="0 0 424.578125 740" role="graphics-document document" aria-roledescription="class"><style>#mermaid-1796315601064{font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;fill:#c9d4e0;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mermaid-1796315601064 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mermaid-1796315601064 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mermaid-1796315601064 .error-icon{fill:#121924;}#mermaid-1796315601064 .error-text{fill:#ede6db;stroke:#ede6db;}#mermaid-1796315601064 .edge-thickness-normal{stroke-width:1px;}#mermaid-1796315601064 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1796315601064 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1796315601064 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-1796315601064 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1796315601064 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1796315601064 .marker{fill:#7d8ba0;stroke:#7d8ba0;}#mermaid-1796315601064 .marker.cross{stroke:#7d8ba0;}#mermaid-1796315601064 svg{font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;}#mermaid-1796315601064 p{margin:0;}#mermaid-1796315601064 g.classGroup text{fill:#3b4a5e;stroke:none;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;font-size:10px;}#mermaid-1796315601064 g.classGroup text .title{font-weight:bolder;}#mermaid-1796315601064 .cluster-label text{fill:#9fb0c4;}#mermaid-1796315601064 .cluster-label span{color:#9fb0c4;}#mermaid-1796315601064 .cluster-label span p{background-color:transparent;}#mermaid-1796315601064 .cluster rect{fill:#111823;stroke:#2a3646;stroke-width:1px;}#mermaid-1796315601064 .cluster text{fill:#9fb0c4;}#mermaid-1796315601064 .cluster span{color:#9fb0c4;}#mermaid-1796315601064 .nodeLabel,#mermaid-1796315601064 .edgeLabel{color:#e6edf3;}#mermaid-1796315601064 .noteLabel .nodeLabel,#mermaid-1796315601064 .noteLabel .edgeLabel{color:#ffe4b5;}#mermaid-1796315601064 .edgeLabel .label rect{fill:#18202c;}#mermaid-1796315601064 .label text{fill:#e6edf3;}#mermaid-1796315601064 .labelBkg{background:#18202c;}#mermaid-1796315601064 .edgeLabel .label span{background:#18202c;}#mermaid-1796315601064 .classTitle{font-weight:bolder;}#mermaid-1796315601064 .node rect,#mermaid-1796315601064 .node circle,#mermaid-1796315601064 .node ellipse,#mermaid-1796315601064 .node polygon,#mermaid-1796315601064 .node path{fill:#18202c;stroke:#3b4a5e;stroke-width:1;}#mermaid-1796315601064 .divider{stroke:#3b4a5e;stroke-width:1;}#mermaid-1796315601064 g.clickable{cursor:pointer;}#mermaid-1796315601064 g.classGroup rect{fill:#18202c;stroke:#3b4a5e;}#mermaid-1796315601064 g.classGroup line{stroke:#3b4a5e;stroke-width:1;}#mermaid-1796315601064 .classLabel .box{stroke:none;stroke-width:0;fill:#18202c;opacity:0.5;}#mermaid-1796315601064 .classLabel .label{fill:#3b4a5e;font-size:10px;}#mermaid-1796315601064 .relation{stroke:#7d8ba0;stroke-width:1;fill:none;}#mermaid-1796315601064 .dashed-line{stroke-dasharray:3;}#mermaid-1796315601064 .dotted-line{stroke-dasharray:1 2;}#mermaid-1796315601064 [id$="-compositionStart"],#mermaid-1796315601064 .composition{fill:#7d8ba0!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-compositionEnd"],#mermaid-1796315601064 .composition{fill:#7d8ba0!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-dependencyStart"],#mermaid-1796315601064 .dependency{fill:#7d8ba0!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-dependencyEnd"],#mermaid-1796315601064 .dependency{fill:#7d8ba0!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-extensionStart"],#mermaid-1796315601064 .extension{fill:transparent!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-extensionEnd"],#mermaid-1796315601064 .extension{fill:transparent!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-aggregationStart"],#mermaid-1796315601064 .aggregation{fill:transparent!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-aggregationEnd"],#mermaid-1796315601064 .aggregation{fill:transparent!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-lollipopStart"],#mermaid-1796315601064 .lollipop{fill:#18202c!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 [id$="-lollipopEnd"],#mermaid-1796315601064 .lollipop{fill:#18202c!important;stroke:#7d8ba0!important;stroke-width:1;}#mermaid-1796315601064 .edgeTerminals{font-size:11px;line-height:initial;}#mermaid-1796315601064 .classTitleText{text-anchor:middle;font-size:18px;fill:#c9d4e0;}#mermaid-1796315601064 .edgeLabel[data-look="neo"]{background-color:#0d1117;text-align:center;}#mermaid-1796315601064 .edgeLabel[data-look="neo"] p{background-color:#0d1117;}#mermaid-1796315601064 .edgeLabel[data-look="neo"] rect{opacity:0.5;background-color:#0d1117;fill:#0d1117;}#mermaid-1796315601064 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mermaid-1796315601064 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mermaid-1796315601064 .node .neo-node{stroke:#3b4a5e;}#mermaid-1796315601064 [data-look="neo"].node rect,#mermaid-1796315601064 [data-look="neo"].cluster rect,#mermaid-1796315601064 [data-look="neo"].node polygon{stroke:url(#mermaid-1796315601064-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315601064 [data-look="neo"].swimlane.cluster rect{filter:none;}#mermaid-1796315601064 [data-look="neo"].node path{stroke:url(#mermaid-1796315601064-gradient);stroke-width:1px;}#mermaid-1796315601064 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315601064 [data-look="neo"].node .neo-line path{stroke:#3b4a5e;filter:none;}#mermaid-1796315601064 [data-look="neo"].node circle{stroke:url(#mermaid-1796315601064-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315601064 [data-look="neo"].node circle .state-start{fill:#000000;}#mermaid-1796315601064 [data-look="neo"].icon-shape .icon{fill:url(#mermaid-1796315601064-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315601064 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mermaid-1796315601064-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315601064 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><defs><marker id="mermaid-1796315601064_class-aggregationStart" class="marker aggregation class" refX="18" refY="7" markerWidth="190" markerHeight="240" orient="auto"><path d="M 18,7 L9,13 L1,7 L9,1 Z"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-aggregationEnd" class="marker aggregation class" refX="1" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L1,7 L9,1 Z"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-aggregationStart-margin" class="marker aggregation class" refX="15" refY="7" markerWidth="190" markerHeight="240" orient="auto" markerUnits="userSpaceOnUse"><path d="M 18,7 L9,13 L1,7 L9,1 Z" style="stroke-width: 2;"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-aggregationEnd-margin" class="marker aggregation class" refX="1" refY="7" markerWidth="20" markerHeight="28" orient="auto" markerUnits="userSpaceOnUse"><path d="M 18,7 L9,13 L1,7 L9,1 Z" style="stroke-width: 2;"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-extensionStart" class="marker extension class" refX="18" refY="7" markerWidth="20" markerHeight="28" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1,7 L18,13 V 1 Z"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-extensionEnd" class="marker extension class" refX="1" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 1,1 V 13 L18,7 Z"></path></marker></defs><marker id="mermaid-1796315601064_class-extensionStart-margin" class="marker extension class" refX="18" refY="7" markerWidth="20" markerHeight="28" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 20 14"><polygon points="10,7 18,13 18,1" style="stroke-width: 2; stroke-dasharray: 0;"></polygon></marker><defs><marker id="mermaid-1796315601064_class-extensionEnd-margin" class="marker extension class" refX="9" refY="7" markerWidth="20" markerHeight="28" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 20 14"><polygon points="10,1 10,13 18,7" style="stroke-width: 2; stroke-dasharray: 0;"></polygon></marker></defs><defs><marker id="mermaid-1796315601064_class-compositionStart" class="marker composition class" refX="18" refY="7" markerWidth="190" markerHeight="240" orient="auto"><path d="M 18,7 L9,13 L1,7 L9,1 Z"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-compositionEnd" class="marker composition class" refX="1" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L1,7 L9,1 Z"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-compositionStart-margin" class="marker composition class" refX="15" refY="7" markerWidth="190" markerHeight="240" orient="auto" markerUnits="userSpaceOnUse"><path viewBox="0 0 15 15" d="M 18,7 L9,13 L1,7 L9,1 Z" style="stroke-width: 0;"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-compositionEnd-margin" class="marker composition class" refX="3.5" refY="7" markerWidth="20" markerHeight="28" orient="auto" markerUnits="userSpaceOnUse"><path d="M 18,7 L9,13 L1,7 L9,1 Z" style="stroke-width: 0;"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-dependencyStart" class="marker dependency class" refX="6" refY="7" markerWidth="190" markerHeight="240" orient="auto"><path d="M 5,7 L9,13 L1,7 L9,1 Z"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-dependencyEnd" class="marker dependency class" refX="13" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-dependencyStart-margin" class="marker dependency class" refX="4" refY="7" markerWidth="190" markerHeight="240" orient="auto" markerUnits="userSpaceOnUse"><path d="M 5,7 L9,13 L1,7 L9,1 Z" style="stroke-width: 0;"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-dependencyEnd-margin" class="marker dependency class" refX="16" refY="7" markerWidth="20" markerHeight="28" orient="auto" markerUnits="userSpaceOnUse"><path d="M 18,7 L9,13 L14,7 L9,1 Z" style="stroke-width: 0;"></path></marker></defs><defs><marker id="mermaid-1796315601064_class-lollipopStart" class="marker lollipop class" refX="13" refY="7" markerWidth="190" markerHeight="240" orient="auto"><circle fill="transparent" cx="7" cy="7" r="6"></circle></marker></defs><defs><marker id="mermaid-1796315601064_class-lollipopEnd" class="marker lollipop class" refX="1" refY="7" markerWidth="190" markerHeight="240" orient="auto"><circle fill="transparent" cx="7" cy="7" r="6"></circle></marker></defs><defs><marker id="mermaid-1796315601064_class-lollipopStart-margin" class="marker lollipop class" refX="13" refY="7" markerWidth="190" markerHeight="240" orient="auto" markerUnits="userSpaceOnUse"><circle fill="transparent" cx="7" cy="7" r="6" stroke-width="2"></circle></marker></defs><defs><marker id="mermaid-1796315601064_class-lollipopEnd-margin" class="marker lollipop class" refX="1" refY="7" markerWidth="190" markerHeight="240" orient="auto" markerUnits="userSpaceOnUse"><circle fill="transparent" cx="7" cy="7" r="6" stroke-width="2"></circle></marker></defs><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M67.422,109.25L67.422,110.042C67.422,110.833,67.422,112.417,75.014,119.452C82.605,126.486,97.789,138.973,105.381,145.216L112.973,151.459" id="mermaid-1796315601064-id_PriceLadder_Rung_1" class="edge-thickness-normal edge-pattern-solid relation" style=";;;" data-edge="true" data-et="edge" data-id="id_PriceLadder_Rung_1" data-points="W3sieCI6NjcuNDIxODc1LCJ5Ijo5Mn0seyJ4Ijo2Ny40MjE4NzUsInkiOjExNH0seyJ4IjoxMTIuOTcyNjU2MjUsInkiOjE1MS40NTk0MTg3NjIyMzQ2fV0=" data-look="classic" marker-start="url(#mermaid-1796315601064_class-aggregationStart)"></path><path d="M223.07,109.25L223.07,110.042C223.07,110.833,223.07,112.417,215.479,119.452C207.887,126.486,192.703,138.973,185.111,145.216L177.52,151.459" id="mermaid-1796315601064-id_ClientLadder_Rung_2" class="edge-thickness-normal edge-pattern-solid relation" style=";;;" data-edge="true" data-et="edge" data-id="id_ClientLadder_Rung_2" data-points="W3sieCI6MjIzLjA3MDMxMjUsInkiOjkyfSx7IngiOjIyMy4wNzAzMTI1LCJ5IjoxMTR9LHsieCI6MTc3LjUxOTUzMTI1LCJ5IjoxNTEuNDU5NDE4NzYyMjM0Nn1d" data-look="classic" marker-start="url(#mermaid-1796315601064_class-aggregationStart)"></path><path d="M348.734,604L348.734,607.667C348.734,611.333,348.734,618.667,348.734,625C348.734,631.333,348.734,636.667,348.734,639.333L348.734,642" id="mermaid-1796315601064-id_Instrument_CurrencyPair_3" class="edge-thickness-normal edge-pattern-solid relation" style=";;;" data-edge="true" data-et="edge" data-id="id_Instrument_CurrencyPair_3" data-points="W3sieCI6MzQ4LjczNDM3NSwieSI6NjA0fSx7IngiOjM0OC43MzQzNzUsInkiOjYyNn0seyJ4IjozNDguNzM0Mzc1LCJ5Ijo2NDh9XQ==" data-look="classic" marker-end="url(#mermaid-1796315601064_class-dependencyEnd)"></path><path d="M348.734,476L348.734,479.667C348.734,483.333,348.734,490.667,348.734,497C348.734,503.333,348.734,508.667,348.734,511.333L348.734,514" id="mermaid-1796315601064-id_QuoteRequest_Instrument_4" class="edge-thickness-normal edge-pattern-solid relation" style=";;;" data-edge="true" data-et="edge" data-id="id_QuoteRequest_Instrument_4" data-points="W3sieCI6MzQ4LjczNDM3NSwieSI6NDc2fSx7IngiOjM0OC43MzQzNzUsInkiOjQ5OH0seyJ4IjozNDguNzM0Mzc1LCJ5Ijo1MjB9XQ==" data-look="classic" marker-end="url(#mermaid-1796315601064_class-dependencyEnd)"></path><path d="M348.734,348L348.734,351.667C348.734,355.333,348.734,362.667,348.734,369C348.734,375.333,348.734,380.667,348.734,383.333L348.734,386" id="mermaid-1796315601064-id_Quote_QuoteRequest_5" class="edge-thickness-normal edge-pattern-solid relation" style=";;;" data-edge="true" data-et="edge" data-id="id_Quote_QuoteRequest_5" data-points="W3sieCI6MzQ4LjczNDM3NSwieSI6MzQ4fSx7IngiOjM0OC43MzQzNzUsInkiOjM3MH0seyJ4IjozNDguNzM0Mzc1LCJ5IjozOTJ9XQ==" data-look="classic" marker-end="url(#mermaid-1796315601064_class-dependencyEnd)"></path><path d="M348.734,220L348.734,223.667C348.734,227.333,348.734,234.667,348.734,241C348.734,247.333,348.734,252.667,348.734,255.333L348.734,258" id="mermaid-1796315601064-id_Order_Quote_6" class="edge-thickness-normal edge-pattern-solid relation" style=";;;" data-edge="true" data-et="edge" data-id="id_Order_Quote_6" data-points="W3sieCI6MzQ4LjczNDM3NSwieSI6MjIwfSx7IngiOjM0OC43MzQzNzUsInkiOjI0Mn0seyJ4IjozNDguNzM0Mzc1LCJ5IjoyNjR9XQ==" data-look="classic" marker-end="url(#mermaid-1796315601064_class-dependencyEnd)"></path><path d="M348.734,92L348.734,95.667C348.734,99.333,348.734,106.667,348.734,113C348.734,119.333,348.734,124.667,348.734,127.333L348.734,130" id="mermaid-1796315601064-id_Deal_Order_7" class="edge-thickness-normal edge-pattern-solid relation" style=";;;" data-edge="true" data-et="edge" data-id="id_Deal_Order_7" data-points="W3sieCI6MzQ4LjczNDM3NSwieSI6OTJ9LHsieCI6MzQ4LjczNDM3NSwieSI6MTE0fSx7IngiOjM0OC43MzQzNzUsInkiOjEzNn1d" data-look="classic" marker-end="url(#mermaid-1796315601064_class-dependencyEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="id_PriceLadder_Rung_1" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="id_ClientLadder_Rung_2" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="id_Instrument_CurrencyPair_3" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="id_QuoteRequest_Instrument_4" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="id_Quote_QuoteRequest_5" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="id_Order_Quote_6" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="id_Deal_Order_7" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeTerminals" transform="translate(58.20571027416105, 111.85300584885279)"><g class="inner" transform="translate(-2.2421875, -8.25)"><foreignObject width="4.484375" height="16.5" style="width: 9px; height: 12px;"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="edgeLabel"><p>1</p></span></div></foreignObject></g></g><g class="edgeTerminals" transform="translate(203.81332367253157, 102.4042252107549)"><g class="inner" transform="translate(-2.2421875, -8.25)"><foreignObject width="4.484375" height="16.5" style="width: 9px; height: 12px;"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="edgeLabel"><p>1</p></span></div></foreignObject></g></g><g class="edgeTerminals" transform="translate(103.98373793479243, 123.75834930021563)"><g class="inner" transform="translate(-2.7578125, -8.25)"></g><foreignObject width="5.515625" height="16.5" style="width: 9px; height: 12px;"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="edgeLabel"><p>*</p></span></div></foreignObject></g><g class="edgeTerminals" transform="translate(195.56359701168307, 146.92947816523758)"><g class="inner" transform="translate(-2.7578125, -8.25)"></g><foreignObject width="5.515625" height="16.5" style="width: 9px; height: 12px;"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="edgeLabel"><p>*</p></span></div></foreignObject></g></g><g class="nodes"><g class="node default" id="mermaid-1796315601064-classId-PriceLadder-0" data-look="classic" transform="translate(67.421875, 50)"><g class="basic label-container outer-path"><path d="M-59.421875 -42 L59.421875 -42 L59.421875 42 L-59.421875 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-59.421875 -42 C-27.201175189817825 -42, 5.019524620364351 -42, 59.421875 -42 M-59.421875 -42 C-20.404219536779742 -42, 18.613435926440516 -42, 59.421875 -42 M59.421875 -42 C59.421875 -19.255206368542154, 59.421875 3.489587262915691, 59.421875 42 M59.421875 -42 C59.421875 -11.04599481951255, 59.421875 19.9080103609749, 59.421875 42 M59.421875 42 C12.166290510707135 42, -35.08929397858573 42, -59.421875 42 M59.421875 42 C20.195379874812318 42, -19.031115250375365 42, -59.421875 42 M-59.421875 42 C-59.421875 20.432975336087818, -59.421875 -1.1340493278243642, -59.421875 -42 M-59.421875 42 C-59.421875 18.679310607760367, -59.421875 -4.641378784479265, -59.421875 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-47.421875, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="94.84375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 142px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>PriceLadder</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-47.421875, 30)"></g><g class="methods-group text" transform="translate(-47.421875, 60)"></g><g class="divider" style=""><path d="M-59.421875 6 C-27.018688602811586 6.0002726536851725, 5.384497794376827 6.000545307370345, 59.421875 6.001 M-59.421875 6 C-17.837182562649843 6.000349910638442, 23.747509874700313 6.000699821276885, 59.421875 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-59.421875 24 C-15.223797759815625 24.000371900728815, 28.97427948036875 24.00074380145763, 59.421875 24.001 M-59.421875 24 C-35.361920176023744 24.00020245031669, -11.301965352047496 24.000404900633377, 59.421875 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g><g class="node default" id="mermaid-1796315601064-classId-Rung-1" data-look="classic" transform="translate(145.24609375, 178)"><g class="basic label-container outer-path"><path d="M-32.2734375 -42 L32.2734375 -42 L32.2734375 42 L-32.2734375 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-32.2734375 -42 C-18.15151275137674 -42, -4.029588002753478 -42, 32.2734375 -42 M-32.2734375 -42 C-9.446040094311542 -42, 13.381357311376917 -42, 32.2734375 -42 M32.2734375 -42 C32.2734375 -18.672901458008983, 32.2734375 4.654197083982034, 32.2734375 42 M32.2734375 -42 C32.2734375 -24.30429033738961, 32.2734375 -6.608580674779219, 32.2734375 42 M32.2734375 42 C11.343375526048504 42, -9.586686447902991 42, -32.2734375 42 M32.2734375 42 C12.605532833430118 42, -7.062371833139764 42, -32.2734375 42 M-32.2734375 42 C-32.2734375 8.453917386330922, -32.2734375 -25.092165227338157, -32.2734375 -42 M-32.2734375 42 C-32.2734375 23.99800600811844, -32.2734375 5.996012016236882, -32.2734375 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-20.2734375, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="40.546875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 89px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>Rung</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-20.2734375, 30)"></g><g class="methods-group text" transform="translate(-20.2734375, 60)"></g><g class="divider" style=""><path d="M-32.2734375 6 C-10.999255384760996 6.000329592751241, 10.274926730478008 6.000659185502482, 32.2734375 6.001 M-32.2734375 6 C-11.673875004885556 6.000319141127981, 8.925687490228889 6.000638282255961, 32.2734375 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-32.2734375 24 C-11.31532632422078 24.000324695985295, 9.642784851558439 24.00064939197059, 32.2734375 24.001 M-32.2734375 24 C-12.831677528538968 24.000301203737152, 6.610082442922064 24.000602407474304, 32.2734375 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g><g class="node default" id="mermaid-1796315601064-classId-ClientLadder-2" data-look="classic" transform="translate(223.0703125, 50)"><g class="basic label-container outer-path"><path d="M-62.2265625 -42 L62.2265625 -42 L62.2265625 42 L-62.2265625 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-62.2265625 -42 C-22.892844505128757 -42, 16.440873489742486 -42, 62.2265625 -42 M-62.2265625 -42 C-15.446830290495804 -42, 31.332901919008393 -42, 62.2265625 -42 M62.2265625 -42 C62.2265625 -18.90184702805202, 62.2265625 4.196305943895958, 62.2265625 42 M62.2265625 -42 C62.2265625 -19.895480111278722, 62.2265625 2.2090397774425554, 62.2265625 42 M62.2265625 42 C18.36105280164476 42, -25.50445689671048 42, -62.2265625 42 M62.2265625 42 C24.60853555251377 42, -13.009491394972457 42, -62.2265625 42 M-62.2265625 42 C-62.2265625 14.405340995566185, -62.2265625 -13.18931800886763, -62.2265625 -42 M-62.2265625 42 C-62.2265625 22.901728948699837, -62.2265625 3.8034578973996744, -62.2265625 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-50.2265625, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="100.453125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 146px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>ClientLadder</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-50.2265625, 30)"></g><g class="methods-group text" transform="translate(-50.2265625, 60)"></g><g class="divider" style=""><path d="M-62.2265625 6 C-22.33460190979489 6.000320538038641, 17.557358680410218 6.000641076077281, 62.2265625 6.001 M-62.2265625 6 C-34.756937017297645 6.0002207226655235, -7.28731153459529 6.000441445331047, 62.2265625 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-62.2265625 24 C-18.39317703163031 24.00035220799372, 25.440208436739383 24.00070441598744, 62.2265625 24.001 M-62.2265625 24 C-29.1200451187593 24.00026601595887, 3.9864722624813993 24.00053203191774, 62.2265625 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g><g class="node default" id="mermaid-1796315601064-classId-Instrument-3" data-look="classic" transform="translate(348.734375, 562)"><g class="basic label-container outer-path"><path d="M-54.8515625 -42 L54.8515625 -42 L54.8515625 42 L-54.8515625 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-54.8515625 -42 C-16.096953241804137 -42, 22.657656016391726 -42, 54.8515625 -42 M-54.8515625 -42 C-25.218749718752445 -42, 4.41406306249511 -42, 54.8515625 -42 M54.8515625 -42 C54.8515625 -23.960025046623638, 54.8515625 -5.920050093247276, 54.8515625 42 M54.8515625 -42 C54.8515625 -24.719008125318112, 54.8515625 -7.438016250636224, 54.8515625 42 M54.8515625 42 C25.22925876570849 42, -4.39304496858302 42, -54.8515625 42 M54.8515625 42 C11.97260012548199 42, -30.90636224903602 42, -54.8515625 42 M-54.8515625 42 C-54.8515625 14.290280203654756, -54.8515625 -13.419439592690487, -54.8515625 -42 M-54.8515625 42 C-54.8515625 14.60033782496918, -54.8515625 -12.799324350061639, -54.8515625 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-42.8515625, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="85.703125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 131px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>Instrument</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-42.8515625, 30)"></g><g class="methods-group text" transform="translate(-42.8515625, 60)"></g><g class="divider" style=""><path d="M-54.8515625 6 C-19.08927989093675 6.000325991466598, 16.673002718126497 6.000651982933195, 54.8515625 6.001 M-54.8515625 6 C-16.740627934800997 6.000347400628425, 21.370306630398005 6.00069480125685, 54.8515625 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-54.8515625 24 C-12.242128078630401 24.000388406751597, 30.367306342739198 24.000776813503197, 54.8515625 24.001 M-54.8515625 24 C-15.09677850805084 24.000362385155317, 24.65800548389832 24.000724770310637, 54.8515625 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g><g class="node default" id="mermaid-1796315601064-classId-CurrencyPair-4" data-look="classic" transform="translate(348.734375, 690)"><g class="basic label-container outer-path"><path d="M-63.578125 -42 L63.578125 -42 L63.578125 42 L-63.578125 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-63.578125 -42 C-21.928049013923633 -42, 19.722026972152733 -42, 63.578125 -42 M-63.578125 -42 C-14.732860530764746 -42, 34.11240393847051 -42, 63.578125 -42 M63.578125 -42 C63.578125 -15.414666578463443, 63.578125 11.170666843073114, 63.578125 42 M63.578125 -42 C63.578125 -20.84649820280865, 63.578125 0.3070035943826994, 63.578125 42 M63.578125 42 C33.98750511098881 42, 4.396885221977627 42, -63.578125 42 M63.578125 42 C24.546768801863664 42, -14.484587396272673 42, -63.578125 42 M-63.578125 42 C-63.578125 9.020083365398506, -63.578125 -23.95983326920299, -63.578125 -42 M-63.578125 42 C-63.578125 10.528523670477064, -63.578125 -20.942952659045872, -63.578125 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-51.578125, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="103.15625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 149px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>CurrencyPair</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-51.578125, 30)"></g><g class="methods-group text" transform="translate(-51.578125, 60)"></g><g class="divider" style=""><path d="M-63.578125 6 C-22.405639505371646 6.000323794430039, 18.76684598925671 6.000647588860078, 63.578125 6.001 M-63.578125 6 C-17.759803901441934 6.000360330861429, 28.05851719711613 6.000720661722858, 63.578125 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-63.578125 24 C-17.557687809955347 24.00036192037112, 28.462749380089306 24.00072384074224, 63.578125 24.001 M-63.578125 24 C-27.232208865993975 24.000285836646913, 9.11370726801205 24.000571673293827, 63.578125 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g><g class="node default" id="mermaid-1796315601064-classId-QuoteRequest-5" data-look="classic" transform="translate(348.734375, 434)"><g class="basic label-container outer-path"><path d="M-67.84375 -42 L67.84375 -42 L67.84375 42 L-67.84375 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-67.84375 -42 C-20.85635747432196 -42, 26.13103505135608 -42, 67.84375 -42 M-67.84375 -42 C-34.69618944290131 -42, -1.5486288858026143 -42, 67.84375 -42 M67.84375 -42 C67.84375 -19.76068171032155, 67.84375 2.478636579356902, 67.84375 42 M67.84375 -42 C67.84375 -17.21507057901797, 67.84375 7.569858841964063, 67.84375 42 M67.84375 42 C37.13601134195389 42, 6.428272683907785 42, -67.84375 42 M67.84375 42 C33.03726112173671 42, -1.7692277565265755 42, -67.84375 42 M-67.84375 42 C-67.84375 17.1695632042952, -67.84375 -7.660873591409597, -67.84375 -42 M-67.84375 42 C-67.84375 8.424207103229449, -67.84375 -25.151585793541102, -67.84375 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-55.84375, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="111.6875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 157px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>QuoteRequest</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-55.84375, 30)"></g><g class="methods-group text" transform="translate(-55.84375, 60)"></g><g class="divider" style=""><path d="M-67.84375 6 C-30.3001552563328 6.00027669162409, 7.243439487334399 6.00055338324818, 67.84375 6.001 M-67.84375 6 C-23.36736198120071 6.000327785448319, 21.109026037598582 6.0006555708966385, 67.84375 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-67.84375 24 C-24.174746889530212 24.000321835121955, 19.494256220939576 24.000643670243914, 67.84375 24.001 M-67.84375 24 C-23.591137867231673 24.00032613624787, 20.661474265536654 24.00065227249574, 67.84375 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g><g class="node default" id="mermaid-1796315601064-classId-Quote-6" data-look="classic" transform="translate(348.734375, 306)"><g class="basic label-container outer-path"><path d="M-35.71875 -42 L35.71875 -42 L35.71875 42 L-35.71875 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-35.71875 -42 C-9.273159422683271 -42, 17.172431154633458 -42, 35.71875 -42 M-35.71875 -42 C-20.266174403119543 -42, -4.813598806239089 -42, 35.71875 -42 M35.71875 -42 C35.71875 -14.517561747745926, 35.71875 12.964876504508148, 35.71875 42 M35.71875 -42 C35.71875 -16.05679984101434, 35.71875 9.886400317971322, 35.71875 42 M35.71875 42 C10.468010152371505 42, -14.78272969525699 42, -35.71875 42 M35.71875 42 C12.618527757992958 42, -10.481694484014085 42, -35.71875 42 M-35.71875 42 C-35.71875 17.31275566824199, -35.71875 -7.3744886635160185, -35.71875 -42 M-35.71875 42 C-35.71875 22.55730647837397, -35.71875 3.1146129567479406, -35.71875 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-23.71875, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="47.4375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 96px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>Quote</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-23.71875, 30)"></g><g class="methods-group text" transform="translate(-23.71875, 60)"></g><g class="divider" style=""><path d="M-35.71875 6 C-14.505370199579257 6.000296950198432, 6.708009600841486 6.000593900396862, 35.71875 6.001 M-35.71875 6 C-13.6658195134295 6.000308702439007, 8.387110973140999 6.000617404878015, 35.71875 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-35.71875 24 C-13.761176288151702 24.000307367611015, 8.196397423696595 24.00061473522203, 35.71875 24.001 M-35.71875 24 C-8.177116825682798 24.000385534672606, 19.364516348634403 24.000771069345213, 35.71875 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g><g class="node default" id="mermaid-1796315601064-classId-Order-7" data-look="classic" transform="translate(348.734375, 178)"><g class="basic label-container outer-path"><path d="M-34.296875 -42 L34.296875 -42 L34.296875 42 L-34.296875 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-34.296875 -42 C-20.279923910782863 -42, -6.262972821565729 -42, 34.296875 -42 M-34.296875 -42 C-9.90916826903392 -42, 14.47853846193216 -42, 34.296875 -42 M34.296875 -42 C34.296875 -9.432120464586454, 34.296875 23.135759070827092, 34.296875 42 M34.296875 -42 C34.296875 -14.803711172713342, 34.296875 12.392577654573316, 34.296875 42 M34.296875 42 C18.838169605952952 42, 3.379464211905905 42, -34.296875 42 M34.296875 42 C14.35314310985472 42, -5.59058878029056 42, -34.296875 42 M-34.296875 42 C-34.296875 19.88963277579615, -34.296875 -2.220734448407697, -34.296875 -42 M-34.296875 42 C-34.296875 12.146558354009859, -34.296875 -17.706883291980283, -34.296875 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-22.296875, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="44.59375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 93px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>Order</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-22.296875, 30)"></g><g class="methods-group text" transform="translate(-22.296875, 60)"></g><g class="divider" style=""><path d="M-34.296875 6 C-11.094864476503322 6.000338252545218, 12.107146046993357 6.000676505090435, 34.296875 6.001 M-34.296875 6 C-20.565069754007713 6.000200190327049, -6.833264508015425 6.0004003806540975, 34.296875 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-34.296875 24 C-9.344887599444906 24.00036376473659, 15.607099801110188 24.000727529473185, 34.296875 24.001 M-34.296875 24 C-7.929906843252606 24.00038439315764, 18.437061313494787 24.000768786315277, 34.296875 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g><g class="node default" id="mermaid-1796315601064-classId-Deal-8" data-look="classic" transform="translate(348.734375, 50)"><g class="basic label-container outer-path"><path d="M-29.4375 -42 L29.4375 -42 L29.4375 42 L-29.4375 42" stroke="none" stroke-width="0" fill="#18202c" style=""></path><path d="M-29.4375 -42 C-12.112713367939616 -42, 5.212073264120768 -42, 29.4375 -42 M-29.4375 -42 C-6.815433567793978 -42, 15.806632864412045 -42, 29.4375 -42 M29.4375 -42 C29.4375 -12.623289550641637, 29.4375 16.753420898716726, 29.4375 42 M29.4375 -42 C29.4375 -19.60316521774615, 29.4375 2.7936695645077023, 29.4375 42 M29.4375 42 C12.503058927527753 42, -4.431382144944493 42, -29.4375 42 M29.4375 42 C9.477448456952196 42, -10.482603086095608 42, -29.4375 42 M-29.4375 42 C-29.4375 18.01994754935212, -29.4375 -5.960104901295757, -29.4375 -42 M-29.4375 42 C-29.4375 13.944267775266923, -29.4375 -14.111464449466155, -29.4375 -42" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="annotation-group text" transform="translate(0, -18)"></g><g class="label-group text" transform="translate(-17.4375, -18)"><g class="label" style="font-weight: bolder" transform="translate(0,-12)"><foreignObject width="34.875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 84px; text-align: center;"><span class="nodeLabel markdown-node-label" style=""><p>Deal</p></span></div></foreignObject></g></g><g class="members-group text" transform="translate(-17.4375, 30)"></g><g class="methods-group text" transform="translate(-17.4375, 60)"></g><g class="divider" style=""><path d="M-29.4375 6 C-16.32394711182903 6.000222735505532, -3.2103942236580565 6.000445471011063, 29.4375 6.001 M-29.4375 6 C-17.359327943679958 6.000205149419216, -5.281155887359912 6.000410298838432, 29.4375 6.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g><g class="divider" style=""><path d="M-29.4375 24 C-17.100495875176286 24.00020954571762, -4.763491750352568 24.000419091435237, 29.4375 24.001 M-29.4375 24 C-10.473919937377062 24.00032209902442, 8.489660125245877 24.00064419804884, 29.4375 24.001" stroke="#3b4a5e" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style=""></path></g></g></g></g></g><defs><filter id="mermaid-1796315601064-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="mermaid-1796315601064-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="mermaid-1796315601064-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3b4a5e" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(216, 0%, 23.3333333333%)" stop-opacity="1"></stop></linearGradient></svg></div></figure>
+<p>All model types are flyweights over off-heap buffers on the hot path,
+with a separate plain-object form for UIs and tests.</p>
+<h2 id="6-keys-and-identifiers">6. Keys and identifiers</h2>
+<p>turing-efx generates its own identifiers; client identifiers are kept
+as attributes only.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Format</th>
+<th>Example</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Request key</td>
+<td><code>R</code> + node(2) + base36(epoch-ms × 1000 + seq)</td>
+<td><code>R07K3J9QX2A1</code></td>
+<td>Unique per node per day without coordination.</td>
+</tr>
+<tr class="even">
+<td>Quote key</td>
+<td><code>Q</code> + node(2) + channel(4, base36) + base36(ladder seq) +
+<code>.</code> + base36(subscription)</td>
+<td><code>Q0700A3K9F21Z.1C</code></td>
+<td>Ladder seq shared by every quote cut from the same ladder; suffix
+identifies the subscription (a swap with two subscriptions gets two
+suffixes).</td>
+</tr>
+<tr class="odd">
+<td>Order key</td>
+<td><code>O</code> + node(2) + base36(seq)</td>
+<td><code>O0712FZ0</code></td>
+<td>Assigned at intake.</td>
+</tr>
+<tr class="even">
+<td>Deal key</td>
+<td><code>D</code> + trade date(yyMMdd) + node(2) + base36(seq)</td>
+<td><code>D2612030701AB</code></td>
+<td>Stable through capture and settlement.</td>
+</tr>
+</tbody>
+</table>
+<p>Node ids come from configuration; sequences are journalled so keys
+survive restarts.</p>
+<div class="pager"><a class="pager-card prev" href="02-architecture-overview.html"><span class="pager-label">Previous</span><span class="pager-title">02 · Architecture Overview</span></a><a class="pager-card next" href="04-conduit-messaging.html"><span class="pager-label">Next</span><span class="pager-title">04 · Conduit — Messaging Abstraction</span></a></div>
+<footer>Generated from the Markdown sources in <code>docs/design/src</code> · 2026-12-03 16:33</footer></main><aside class="toc"><div class="toc-title">On this page</div><ul><li class="l2"><a href="#1-why-a-vocabulary">1. Why a vocabulary</a></li><li class="l2"><a href="#2-pricing-terms">2. Pricing terms</a></li><li class="l2"><a href="#3-request-and-quote-terms">3. Request and quote terms</a></li><li class="l2"><a href="#4-deal-terms">4. Deal terms</a></li><li class="l2"><a href="#5-shared-model-commondomain">5. Shared model
+(common/domain)</a></li><li class="l2"><a href="#6-keys-and-identifiers">6. Keys and identifiers</a></li></ul></aside></div>
+<script>window.__SEARCH_INDEX = [{"d": "01", "t": "01 \u00b7 Scope, Context and Repository Boundaries", "u": "01-scope-and-context.html"}, {"d": "02", "t": "02 \u00b7 Architecture Overview", "u": "02-architecture-overview.html"}, {"d": "03", "t": "03 \u00b7 Domain Vocabulary and Shared Model", "u": "03-domain-vocabulary.html"}, {"d": "04", "t": "04 \u00b7 Conduit \u2014 Messaging Abstraction", "u": "04-conduit-messaging.html"}, {"d": "05", "t": "05 \u00b7 Quote Engine \u2014 Pricing Pipeline", "u": "05-quote-engine-pricing.html"}, {"d": "06", "t": "06 \u00b7 Quote Request Intake and Routing", "u": "06-request-intake-and-routing.html"}, {"d": "07", "t": "07 \u00b7 Quote Handling, Quote Ring Cache and Dispatch", "u": "07-quote-cache-and-dispatch.html"}, {"d": "08", "t": "08 \u00b7 Deal Engine \u2014 Order Intake and Vetting Pipeline", "u": "08-deal-engine-vetting.html"}, {"d": "09", "t": "09 \u00b7 Dealer Intervention \u2014 Service and Console", "u": "09-dealer-intervention.html"}, {"d": "10", "t": "10 \u00b7 Spot Rate Composer, Forward Curve Engine and Console", "u": "10-spot-and-forward-pricing.html"}, {"d": "11", "t": "11 \u00b7 Deal Capture Service", "u": "11-deal-capture.html"}, {"d": "12", "t": "12 \u00b7 Reference Config Service, Client Library and Console", "u": "12-reference-config.html"}, {"d": "13", "t": "13 \u00b7 Client Gateways", "u": "13-client-gateways.html"}, {"d": "14", "t": "14 \u00b7 Non-functional Design", "u": "14-non-functional-design.html"}, {"d": "15", "t": "15 \u00b7 Repository Layout, Roadmap and Open Questions", "u": "15-repository-layout-and-roadmap.html"}, {"d": "01", "t": "1. Purpose", "u": "01-scope-and-context.html#1-purpose"}, {"d": "01", "t": "2. The platform in one\npicture", "u": "01-scope-and-context.html#2-the-platform-in-one-picture"}, {"d": "01", "t": "3. In scope", "u": "01-scope-and-context.html#3-in-scope"}, {"d": "01", "t": "4. Out of scope (other\nrepositories / teams)", "u": "01-scope-and-context.html#4-out-of-scope-other-repositories--teams"}, {"d": "01", "t": "5. Proposed repository split", "u": "01-scope-and-context.html#5-proposed-repository-split"}, {"d": "01", "t": "6. Design principles", "u": "01-scope-and-context.html#6-design-principles"}, {"d": "02", "t": "1. Architecture stack", "u": "02-architecture-overview.html#1-architecture-stack"}, {"d": "02", "t": "2. The two main paths", "u": "02-architecture-overview.html#2-the-two-main-paths"}, {"d": "02", "t": "Price path: spot ladder\nto client quote", "u": "02-architecture-overview.html#price-path-spot-ladder-to-client-quote"}, {"d": "02", "t": "Deal path: client order\nto captured deal", "u": "02-architecture-overview.html#deal-path-client-order-to-captured-deal"}, {"d": "02", "t": "3. The three main journeys", "u": "02-architecture-overview.html#3-the-three-main-journeys"}, {"d": "02", "t": "3.1 Streaming price to client", "u": "02-architecture-overview.html#31-streaming-price-to-client"}, {"d": "02", "t": "3.2\nClient request for quote (RFQ), auto or dealer-priced", "u": "02-architecture-overview.html#32-client-request-for-quote-rfq-auto-or-dealer-priced"}, {"d": "02", "t": "3.3 Deal", "u": "02-architecture-overview.html#33-deal"}, {"d": "02", "t": "4. Deployment view", "u": "02-architecture-overview.html#4-deployment-view"}, {"d": "02", "t": "5. Technology\nbaseline (proposed, to confirm)", "u": "02-architecture-overview.html#5-technology-baseline-proposed-to-confirm"}, {"d": "03", "t": "1. Why a vocabulary", "u": "03-domain-vocabulary.html#1-why-a-vocabulary"}, {"d": "03", "t": "2. Pricing terms", "u": "03-domain-vocabulary.html#2-pricing-terms"}, {"d": "03", "t": "3. Request and quote terms", "u": "03-domain-vocabulary.html#3-request-and-quote-terms"}, {"d": "03", "t": "4. Deal terms", "u": "03-domain-vocabulary.html#4-deal-terms"}, {"d": "03", "t": "5. Shared model\n(common/domain)", "u": "03-domain-vocabulary.html#5-shared-model-commondomain"}, {"d": "03", "t": "6. Keys and identifiers", "u": "03-domain-vocabulary.html#6-keys-and-identifiers"}, {"d": "04", "t": "1. Goal", "u": "04-conduit-messaging.html#1-goal"}, {"d": "04", "t": "2. Three communication shapes", "u": "04-conduit-messaging.html#2-three-communication-shapes"}, {"d": "04", "t": "3. Rules the API enforces", "u": "04-conduit-messaging.html#3-rules-the-api-enforces"}, {"d": "04", "t": "4. Channel catalogue", "u": "04-conduit-messaging.html#4-channel-catalogue"}, {"d": "04", "t": "5. Why these transports", "u": "04-conduit-messaging.html#5-why-these-transports"}, {"d": "04", "t": "6. Module layout", "u": "04-conduit-messaging.html#6-module-layout"}, {"d": "05", "t": "1. Summary", "u": "05-quote-engine-pricing.html#1-summary"}, {"d": "05", "t": "2. Wiring", "u": "05-quote-engine-pricing.html#2-wiring"}, {"d": "05", "t": "3. Band lane nodes", "u": "05-quote-engine-pricing.html#3-band-lane-nodes"}, {"d": "05", "t": "4. Distribution graph nodes", "u": "05-quote-engine-pricing.html#4-distribution-graph-nodes"}, {"d": "05", "t": "5. When graphs compute", "u": "05-quote-engine-pricing.html#5-when-graphs-compute"}, {"d": "05", "t": "6. Subscription wiring", "u": "05-quote-engine-pricing.html#6-subscription-wiring"}, {"d": "05", "t": "7. Inputs that change the\ngraph live", "u": "05-quote-engine-pricing.html#7-inputs-that-change-the-graph-live"}, {"d": "05", "t": "8. Performance targets (to\nconfirm)", "u": "05-quote-engine-pricing.html#8-performance-targets-to-confirm"}, {"d": "06", "t": "1. Summary", "u": "06-request-intake-and-routing.html#1-summary"}, {"d": "06", "t": "2. Intake flow", "u": "06-request-intake-and-routing.html#2-intake-flow"}, {"d": "06", "t": "3. Admission rules", "u": "06-request-intake-and-routing.html#3-admission-rules"}, {"d": "06", "t": "3.1 Size and exposure (all\nrequests)", "u": "06-request-intake-and-routing.html#31-size-and-exposure-all-requests"}, {"d": "06", "t": "3.2 Credit (RFQ)", "u": "06-request-intake-and-routing.html#32-credit-rfq"}, {"d": "06", "t": "4. Route decision", "u": "06-request-intake-and-routing.html#4-route-decision"}, {"d": "06", "t": "5. Dealer hand-off with\nauto fallback", "u": "06-request-intake-and-routing.html#5-dealer-hand-off-with-auto-fallback"}, {"d": "06", "t": "6. Client RFQ message flow\n(FIX view)", "u": "06-request-intake-and-routing.html#6-client-rfq-message-flow-fix-view"}, {"d": "06", "t": "7. Teardown", "u": "06-request-intake-and-routing.html#7-teardown"}, {"d": "07", "t": "1. Summary", "u": "07-quote-cache-and-dispatch.html#1-summary"}, {"d": "07", "t": "2. Quote handling flow", "u": "07-quote-cache-and-dispatch.html#2-quote-handling-flow"}, {"d": "07", "t": "3. Quote keys", "u": "07-quote-cache-and-dispatch.html#3-quote-keys"}, {"d": "07", "t": "4. Quote ring cache", "u": "07-quote-cache-and-dispatch.html#4-quote-ring-cache"}, {"d": "07", "t": "5. Bulk quote dispatch", "u": "07-quote-cache-and-dispatch.html#5-bulk-quote-dispatch"}, {"d": "07", "t": "6. Outbound guards", "u": "07-quote-cache-and-dispatch.html#6-outbound-guards"}, {"d": "08", "t": "1. Summary", "u": "08-deal-engine-vetting.html#1-summary"}, {"d": "08", "t": "2. Order intake", "u": "08-deal-engine-vetting.html#2-order-intake"}, {"d": "08", "t": "3. Vetting lanes", "u": "08-deal-engine-vetting.html#3-vetting-lanes"}, {"d": "08", "t": "4. Lane processor loop", "u": "08-deal-engine-vetting.html#4-lane-processor-loop"}, {"d": "08", "t": "5. Pre-hold rules", "u": "08-deal-engine-vetting.html#5-pre-hold-rules"}, {"d": "08", "t": "6. Hold window (streaming\nonly)", "u": "08-deal-engine-vetting.html#6-hold-window-streaming-only"}, {"d": "08", "t": "7. Post-acceptance rules", "u": "08-deal-engine-vetting.html#7-post-acceptance-rules"}, {"d": "08", "t": "8. Client messages", "u": "08-deal-engine-vetting.html#8-client-messages"}, {"d": "09", "t": "1. Summary", "u": "09-dealer-intervention.html#1-summary"}, {"d": "09", "t": "2. Components", "u": "09-dealer-intervention.html#2-components"}, {"d": "09", "t": "3. Ticket lifecycle", "u": "09-dealer-intervention.html#3-ticket-lifecycle"}, {"d": "09", "t": "4. Message flows", "u": "09-dealer-intervention.html#4-message-flows"}, {"d": "09", "t": "4.1 Priced and accepted", "u": "09-dealer-intervention.html#41-priced-and-accepted"}, {"d": "09", "t": "4.2 Passed (no dealer, or\ndealer passes)", "u": "09-dealer-intervention.html#42-passed-no-dealer-or-dealer-passes"}, {"d": "09", "t": "4.3 Client cancels", "u": "09-dealer-intervention.html#43-client-cancels"}, {"d": "09", "t": "4.4 Dealer withdraws price", "u": "09-dealer-intervention.html#44-dealer-withdraws-price"}, {"d": "09", "t": "5. Core-side handling of\ndealer events", "u": "09-dealer-intervention.html#5-core-side-handling-of-dealer-events"}, {"d": "09", "t": "6. Console screens", "u": "09-dealer-intervention.html#6-console-screens"}, {"d": "09", "t": "7. Timers and rules", "u": "09-dealer-intervention.html#7-timers-and-rules"}, {"d": "10", "t": "1. Spot rate composer", "u": "10-spot-and-forward-pricing.html#1-spot-rate-composer"}, {"d": "10", "t": "2. Forward curve engine", "u": "10-spot-and-forward-pricing.html#2-forward-curve-engine"}, {"d": "10", "t": "3. Forward curve console", "u": "10-spot-and-forward-pricing.html#3-forward-curve-console"}, {"d": "11", "t": "1. Summary", "u": "11-deal-capture.html#1-summary"}, {"d": "11", "t": "2. Flow", "u": "11-deal-capture.html#2-flow"}, {"d": "11", "t": "3. Guarantees", "u": "11-deal-capture.html#3-guarantees"}, {"d": "11", "t": "4. Deal document (outline)", "u": "11-deal-capture.html#4-deal-document-outline"}, {"d": "12", "t": "1. Summary", "u": "12-reference-config.html#1-summary"}, {"d": "12", "t": "2. What it holds", "u": "12-reference-config.html#2-what-it-holds"}, {"d": "12", "t": "3. Change rules", "u": "12-reference-config.html#3-change-rules"}, {"d": "12", "t": "4. Console", "u": "12-reference-config.html#4-console"}, {"d": "13", "t": "1. Summary", "u": "13-client-gateways.html#1-summary"}, {"d": "13", "t": "2. The three gateways", "u": "13-client-gateways.html#2-the-three-gateways"}, {"d": "13", "t": "3. FIX mapping (core subset)", "u": "13-client-gateways.html#3-fix-mapping-core-subset"}, {"d": "13", "t": "4. Shared gateway kit\n(common)", "u": "13-client-gateways.html#4-shared-gateway-kit-common"}, {"d": "14", "t": "1. Threading model", "u": "14-non-functional-design.html#1-threading-model"}, {"d": "14", "t": "2. Resilience", "u": "14-non-functional-design.html#2-resilience"}, {"d": "14", "t": "3. Determinism and replay", "u": "14-non-functional-design.html#3-determinism-and-replay"}, {"d": "14", "t": "4. Observability", "u": "14-non-functional-design.html#4-observability"}, {"d": "14", "t": "5. Security and entitlements", "u": "14-non-functional-design.html#5-security-and-entitlements"}, {"d": "14", "t": "6. Testing strategy", "u": "14-non-functional-design.html#6-testing-strategy"}, {"d": "15", "t": "1. Repository layout", "u": "15-repository-layout-and-roadmap.html#1-repository-layout"}, {"d": "15", "t": "2. Dependency rules", "u": "15-repository-layout-and-roadmap.html#2-dependency-rules"}, {"d": "15", "t": "3. Roadmap", "u": "15-repository-layout-and-roadmap.html#3-roadmap"}, {"d": "15", "t": "4. Open questions", "u": "15-repository-layout-and-roadmap.html#4-open-questions"}];</script>
+<script>
+(function() {
+  var bar = document.querySelector('.progress');
+  function onScroll() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  document.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var map = {}; links.forEach(function(a) { map[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) { links.forEach(function(a) { a.classList.remove('active'); });
+          var a = map[e.target.id]; if (a) a.classList.add('active'); }
+      });
+    }, { rootMargin: '0px 0px -75% 0px' });
+    Object.keys(map).forEach(function(id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+  }
+  document.querySelectorAll('figure.diagram.stack').forEach(function(f) {
+    f.addEventListener('click', function() { f.classList.toggle('zoom'); document.body.classList.toggle('zooming', f.classList.contains('zoom')); });
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') document.querySelectorAll('figure.zoom').forEach(function(f) { f.classList.remove('zoom'); document.body.classList.remove('zooming'); });
+  });
+  var q = document.getElementById('q'), res = document.getElementById('results');
+  var IDX = window.__SEARCH_INDEX || [];
+  if (q) q.addEventListener('input', function() {
+    var v = q.value.trim().toLowerCase(); res.innerHTML = '';
+    if (v.length < 2) return;
+    IDX.filter(function(e) { return e.t.toLowerCase().indexOf(v) >= 0; }).slice(0, 12).forEach(function(e) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = e.u; a.innerHTML = '<span class="r-doc"></span><span class="r-t"></span>';
+      a.firstChild.textContent = e.d; a.lastChild.textContent = e.t; li.appendChild(a); res.appendChild(li);
+    });
+  });
+})();
+</script>
+
+<div class="mermaidTooltip" style="opacity: 0; position: absolute; text-align: center; max-width: 200px; padding: 2px; font-size: 12px; background: rgb(255, 255, 222); border: 1px solid rgb(51, 51, 51); border-radius: 2px; pointer-events: none; z-index: 100;"></div>
+</body></html>

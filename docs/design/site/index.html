@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · turing-efx</title>
+<style>:root {
+  --bg:#0b0f15; --bg-2:#0f141c; --panel:#121924; --panel-2:#161f2c; --line:#212b3a; --line-2:#2c3849;
+  --fg:#e6edf3; --fg-2:#b6c2d1; --muted:#7f8ea3; --accent:#60a5fa; --accent-2:#f472b6;
+  --code-bg:#0d131c; --radius:12px;
+  --c-client:#94a3b8; --c-gateway:#f5a524; --c-core:#f472b6; --c-pricing:#60a5fa; --c-human:#2dd4bf;
+  --c-post:#4ade80; --c-ref:#a78bfa; --c-msg:#818cf8; --c-warn:#f87171;
+  --sans: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:76px; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:15.5px; line-height:1.7; -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+::selection { background:#5b2440; }
+
+.acc-client { --acc:var(--c-client); } .acc-gateway { --acc:var(--c-gateway); } .acc-core { --acc:var(--c-core); }
+.acc-pricing { --acc:var(--c-pricing); } .acc-human { --acc:var(--c-human); } .acc-post { --acc:var(--c-post); }
+.acc-ref { --acc:var(--c-ref); } .acc-msg { --acc:var(--c-msg); } .acc-warn { --acc:var(--c-warn); }
+
+/* progress + top bar */
+.progress { position:fixed; top:0; left:0; height:3px; width:0; z-index:60; background:linear-gradient(90deg,var(--c-pricing),var(--c-core),var(--c-gateway),var(--c-post)); }
+.topbar { position:sticky; top:0; z-index:50; height:60px; display:flex; align-items:center; gap:14px; padding:0 22px;
+  background:rgba(11,15,21,.82); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+.logo { display:flex; align-items:center; gap:10px; color:var(--fg); font-weight:650; letter-spacing:.2px; }
+.logo:hover { text-decoration:none; }
+.logo-mark { width:22px; height:22px; border-radius:6px; background:conic-gradient(from 210deg,var(--c-pricing),var(--c-core),var(--c-gateway),var(--c-post),var(--c-human),var(--c-pricing)); box-shadow:0 0 0 3px rgba(244,114,182,.14); }
+.pill { font-size:12px; color:var(--fg-2); border:1px solid var(--line-2); border-radius:999px; padding:2px 10px; background:var(--panel); }
+.spacer { flex:1; }
+.top-link { font-size:13.5px; color:var(--fg); border:1px solid var(--line-2); border-radius:8px; padding:6px 12px; background:var(--panel); }
+.top-link:hover { border-color:var(--accent); text-decoration:none; }
+.menu { display:none; background:none; border:1px solid var(--line-2); color:var(--fg); border-radius:8px; padding:4px 9px; font-size:16px; cursor:pointer; }
+
+/* layout */
+.layout { display:grid; grid-template-columns:280px minmax(0,1fr) 240px; max-width:1600px; margin:0 auto; }
+body.home .layout { grid-template-columns:280px minmax(0,1fr); }
+.sidebar { position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto; padding:20px 14px 40px; border-right:1px solid var(--line); }
+.sidebar ul { list-style:none; margin:0; padding:0; }
+.nav-group { margin:22px 10px 8px; font-size:11.5px; font-weight:650; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); }
+.nav-home, .nav-link { display:flex; gap:10px; align-items:baseline; padding:7px 10px; border-radius:8px; color:var(--fg-2); font-size:14px; line-height:1.4; border-left:2px solid transparent; }
+.nav-home { margin-top:14px; }
+.nav-link .num { flex:none; min-width:30px; font-family:var(--mono); font-size:11.5px; color:var(--acc,var(--muted)); }
+.nav-home:hover, .nav-link:hover { background:var(--panel); color:var(--fg); text-decoration:none; }
+.nav-home.current, .nav-link.current { background:var(--panel-2); color:var(--fg); border-left-color:var(--acc,var(--accent)); }
+.search input { width:100%; padding:9px 12px; border-radius:9px; border:1px solid var(--line-2); background:var(--panel); color:var(--fg); font:inherit; font-size:13.5px; outline:none; }
+.search input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(96,165,250,.15); }
+.results { margin-top:6px !important; }
+.results a { display:block; padding:6px 10px; border-radius:7px; font-size:13px; color:var(--fg-2); }
+.results a:hover { background:var(--panel); text-decoration:none; }
+.results .r-doc { font-family:var(--mono); font-size:11px; color:var(--muted); margin-right:8px; }
+
+.content { min-width:0; padding:34px 56px 80px; }
+.toc { position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto; padding:34px 18px 40px 6px; font-size:13px; }
+.toc-title { font-size:11.5px; font-weight:650; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.toc ul { list-style:none; margin:0; padding:0; border-left:1px solid var(--line); }
+.toc a { display:block; padding:4px 12px; color:var(--muted); margin-left:-1px; border-left:2px solid transparent; line-height:1.45; }
+.toc li.l3 a { padding-left:24px; font-size:12.5px; }
+.toc a:hover { color:var(--fg); text-decoration:none; }
+.toc a.active { color:var(--fg); border-left-color:var(--acc,var(--accent)); }
+
+/* typography */
+.crumb { display:flex; gap:10px; align-items:center; margin-bottom:10px; font-family:var(--mono); font-size:12px; color:var(--muted); }
+h1 { font-size:34px; line-height:1.25; margin:4px 0 14px; letter-spacing:-.4px; font-weight:700; }
+body.doc h1 { background:linear-gradient(90deg,var(--fg) 40%,var(--acc,var(--accent))); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h2 { font-size:23px; margin:46px 0 14px; letter-spacing:-.2px; font-weight:650; border-top:1px solid var(--line); padding-top:26px; }
+h3 { font-size:17.5px; margin:30px 0 10px; color:var(--fg); font-weight:620; }
+h2 + h3 { margin-top:16px; }
+p, li { color:var(--fg-2); }
+strong { color:var(--fg); font-weight:620; }
+hr { border:none; border-top:1px solid var(--line); margin:30px 0; }
+
+code { font-family:var(--mono); font-size:.86em; background:#18212e; color:#e9c46a; padding:1.5px 6px; border-radius:5px; border:1px solid #223044; }
+pre { position:relative; background:var(--code-bg); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; overflow-x:auto; line-height:1.55; box-shadow:inset 0 1px 0 rgba(255,255,255,.02); }
+pre code { background:none; border:none; padding:0; color:#d6deea; font-size:13px; }
+div.sourceCode { margin:16px 0; }
+code.sourceCode > span > a:first-child { display:none; }
+.sourceCode .kw, .sourceCode .cf { color:#c792ea; } .sourceCode .dt { color:#82aaff; } .sourceCode .st, .sourceCode .ch { color:#a5e075; }
+.sourceCode .dv, .sourceCode .fl, .sourceCode .bn { color:#f78c6c; } .sourceCode .co, .sourceCode .do { color:#6b7a90; font-style:italic; }
+.sourceCode .fu { color:#7fdbca; } .sourceCode .op { color:#89ddff; } .sourceCode .at, .sourceCode .an { color:#ffcb6b; }
+
+table { width:100%; border-collapse:separate; border-spacing:0; margin:18px 0; font-size:14px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:block; overflow-x:auto; }
+table > thead, table > tbody { display:table; width:100%; border-collapse:separate; border-spacing:0; }
+thead th { background:var(--panel-2); color:var(--fg); font-weight:620; font-size:12.5px; letter-spacing:.3px; text-transform:uppercase; }
+th, td { padding:10px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:nth-child(even) td { background:rgba(255,255,255,.015); }
+tbody tr:hover td { background:rgba(244,114,182,.05); }
+td { color:var(--fg-2); }
+
+blockquote { margin:18px 0; padding:12px 18px; border:1px solid var(--line); border-left:3px solid var(--acc,var(--accent)); border-radius:10px; background:linear-gradient(90deg,rgba(96,165,250,.07),transparent 70%); }
+blockquote p { margin:4px 0; color:var(--fg-2); }
+.crumb + h1 + blockquote { font-family:var(--mono); font-size:13px; }
+
+/* diagrams */
+figure.diagram { margin:22px 0; padding:22px; background:radial-gradient(ellipse at top,#131c29 0%,var(--bg-2) 70%); border:1px solid var(--line); border-radius:16px; text-align:center; overflow-x:auto; }
+figure.diagram svg { max-width:100%; height:auto; }
+figure.diagram.stack svg { width:100%; }
+figure.diagram figcaption { margin-top:10px; font-size:12.5px; color:var(--muted); }
+
+/* chips, pager, footer */
+.chip { display:inline-flex; align-items:center; gap:6px; padding:2px 10px; font-family:var(--sans); font-size:12px; color:var(--fg-2); border:1px solid var(--line-2); border-radius:999px; background:var(--panel); }
+.chip::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--acc,var(--accent)); box-shadow:0 0 8px var(--acc,var(--accent)); }
+.pager { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:56px; }
+.pager-card { display:flex; flex-direction:column; gap:4px; padding:16px 18px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); }
+.pager-card:hover { border-color:var(--accent); text-decoration:none; }
+.pager-card.next { text-align:right; }
+.pager-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.pager-title { color:var(--fg); font-weight:600; }
+footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+
+/* landing */
+.hero { position:relative; padding:46px 44px 38px; margin:6px 0 10px; border:1px solid var(--line); border-radius:20px; overflow:hidden;
+  background:radial-gradient(900px 300px at 0% 0%,rgba(96,165,250,.14),transparent 60%),
+             radial-gradient(700px 300px at 100% 0%,rgba(244,114,182,.16),transparent 60%),
+             radial-gradient(600px 300px at 60% 120%,rgba(245,165,36,.10),transparent 60%), var(--bg-2); }
+.eyebrow { font-family:var(--mono); font-size:12px; color:var(--c-core); letter-spacing:.6px; text-transform:uppercase; }
+.hero h1 { font-size:46px; margin:10px 0 12px; letter-spacing:-1px; background:linear-gradient(90deg,#fff,#b9c7ff 55%,#f9a8d4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lead { max-width:780px; font-size:17px; color:var(--fg-2); }
+.hero-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:26px 0 18px; }
+.hero-stats div { padding:14px 16px; border:1px solid var(--line-2); border-radius:12px; background:rgba(11,15,21,.55); }
+.hero-stats b { display:block; color:var(--fg); font-size:14.5px; font-weight:620; }
+.hero-stats span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; }
+.legend { display:flex; flex-wrap:wrap; gap:8px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; margin:16px 0 10px; }
+.card { position:relative; display:flex; flex-direction:column; gap:6px; padding:20px 20px 22px; border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; transition:transform .15s ease,border-color .15s ease; }
+.card::before { content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--acc); }
+.card::after { content:""; position:absolute; right:-40px; top:-40px; width:120px; height:120px; border-radius:50%; background:var(--acc); opacity:.07; }
+.card:hover { transform:translateY(-2px); border-color:var(--acc); text-decoration:none; }
+.card-num { font-family:var(--mono); font-size:12px; color:var(--acc); }
+.card-title { color:var(--fg); font-size:17px; font-weight:640; }
+.card-desc { color:var(--muted); font-size:13.5px; line-height:1.55; }
+
+/* responsive */
+@media (max-width:1200px) { .layout { grid-template-columns:260px minmax(0,1fr); } .toc { display:none; } }
+@media (max-width:860px) {
+  .layout, body.home .layout { grid-template-columns:minmax(0,1fr); }
+  .menu { display:inline-block; }
+  .sidebar { display:none; position:fixed; top:60px; left:0; width:290px; z-index:40; background:var(--bg); }
+  body.nav-open .sidebar { display:block; }
+  .content { padding:24px 20px 60px; }
+  .hero { padding:30px 22px; } .hero h1 { font-size:34px; } .hero-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pill { display:none; }
+}
+
+/* click to enlarge stacked diagrams */
+figure.diagram.stack { cursor:zoom-in; position:relative; }
+figure.diagram.stack::after { content:"click to enlarge"; position:absolute; top:10px; right:14px; font-size:11px; color:var(--muted); letter-spacing:.4px; }
+figure.diagram.stack.zoom { position:fixed; inset:16px; z-index:100; margin:0; overflow:auto; cursor:zoom-out; background:var(--bg-2); box-shadow:0 20px 80px rgba(0,0,0,.6); }
+figure.diagram.stack.zoom::after { content:"click or Esc to close"; position:fixed; top:26px; right:36px; }
+figure.diagram.stack.zoom svg { width:auto; max-width:none; min-width:1500px; height:auto; }
+body.zooming::before { content:""; position:fixed; inset:0; z-index:99; background:rgba(5,8,12,.75); }
+</style></head>
+<body class="home"><div class="progress" style="width: 0%;"></div><header class="topbar"><button class="menu" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button><a class="logo" href="index.html"><span class="logo-mark"></span>turing-efx</a><span class="pill">Design phase · Draft v0.1</span><span class="spacer"></span><a class="top-link" href="../pdf/turing-efx-design.pdf">Download PDF</a></header>
+<div class="layout"><nav class="sidebar" aria-label="Documentation"><div class="search"><input id="q" type="search" placeholder="Search headings..." autocomplete="off"><ul id="results" class="results"></ul></div><a class="nav-home current" href="index.html">Home</a><div class="nav-group">Foundations</div><ul><li><a class="nav-link acc-client" href="01-scope-and-context.html"><span class="num">01</span><span>Scope, Context and Repository Boundaries</span></a></li><li><a class="nav-link acc-core" href="02-architecture-overview.html"><span class="num">02</span><span>Architecture Overview</span></a></li><li><a class="nav-link acc-msg" href="03-domain-vocabulary.html"><span class="num">03</span><span>Domain Vocabulary and Shared Model</span></a></li><li><a class="nav-link acc-msg" href="04-conduit-messaging.html"><span class="num">04</span><span>Conduit — Messaging Abstraction</span></a></li></ul><div class="nav-group">Market-making core</div><ul><li><a class="nav-link acc-core" href="05-quote-engine-pricing.html"><span class="num">05</span><span>Quote Engine — Pricing Pipeline</span></a></li><li><a class="nav-link acc-core" href="06-request-intake-and-routing.html"><span class="num">06</span><span>Quote Request Intake and Routing</span></a></li><li><a class="nav-link acc-core" href="07-quote-cache-and-dispatch.html"><span class="num">07</span><span>Quote Handling, Quote Ring Cache and Dispatch</span></a></li><li><a class="nav-link acc-core" href="08-deal-engine-vetting.html"><span class="num">08</span><span>Deal Engine — Order Intake and Vetting Pipeline</span></a></li></ul><div class="nav-group">Around the core</div><ul><li><a class="nav-link acc-human" href="09-dealer-intervention.html"><span class="num">09</span><span>Dealer Intervention — Service and Console</span></a></li><li><a class="nav-link acc-pricing" href="10-spot-and-forward-pricing.html"><span class="num">10</span><span>Spot Rate Composer, Forward Curve Engine and Console</span></a></li><li><a class="nav-link acc-post" href="11-deal-capture.html"><span class="num">11</span><span>Deal Capture Service</span></a></li><li><a class="nav-link acc-ref" href="12-reference-config.html"><span class="num">12</span><span>Reference Config Service, Client Library and Console</span></a></li><li><a class="nav-link acc-gateway" href="13-client-gateways.html"><span class="num">13</span><span>Client Gateways</span></a></li></ul><div class="nav-group">Running it</div><ul><li><a class="nav-link acc-warn" href="14-non-functional-design.html"><span class="num">14</span><span>Non-functional Design</span></a></li><li><a class="nav-link acc-client" href="15-repository-layout-and-roadmap.html"><span class="num">15</span><span>Repository Layout, Roadmap and Open Questions</span></a></li></ul><div class="nav-group">Downloads</div><ul><li><a class="nav-link" href="../pdf/turing-efx-design.pdf"><span class="num">PDF</span><span>Full design set</span></a></li></ul></nav><main class="content"><section class="hero">
+<div class="eyebrow">turing electronic FX platform · core e-trading</div>
+<h1>Market making &amp; execution</h1>
+<p class="lead">Takes a composed spot ladder and a forward curve, shapes them into client price ladders,
+streams them over FIX, the bank's own portal and hosted venues, accepts client deals against those prices,
+lets dealers step in when a request needs a human, and captures every deal for settlement.</p>
+<div class="hero-stats"><div><b>Spot · outrights · swaps</b><span>products</span></div>
+<div><b>Streaming + RFQ</b><span>flows</span></div>
+<div><b>Auto + dealer intervention</b><span>pricing routes</span></div>
+<div><b>Java 21 · Chronicle → Aeron</b><span>stack</span></div></div>
+<div class="legend"><span class="chip acc-pricing">Pricing inputs</span><span class="chip acc-core">Market-making core</span><span class="chip acc-gateway">Distribution</span><span class="chip acc-human">Dealer intervention</span><span class="chip acc-post">Post-trade</span><span class="chip acc-ref">Reference config</span><span class="chip acc-msg">Messaging &amp; common</span><span class="chip acc-client">Clients &amp; other repos</span></div></section>
+<h2 id="architecture">Architecture</h2>
+<figure class="diagram stack"><svg width="1537pt" height="930pt" viewBox="0.00 0.00 1537.40 929.90" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(25.2 904.7)">
+<title>architecture</title>
+<g id="clust1" class="cluster">
+<title>cluster_0</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="5,2" d="M561,-773C561,-773 1147,-773 1147,-773 1153,-773 1159,-779 1159,-785 1159,-785 1159,-859.5 1159,-859.5 1159,-865.5 1153,-871.5 1147,-871.5 1147,-871.5 561,-871.5 561,-871.5 555,-871.5 549,-865.5 549,-859.5 549,-859.5 549,-785 549,-785 549,-779 555,-773 561,-773"></path>
+<text text-anchor="start" x="557" y="-858.1" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">Upstream</text>
+<text text-anchor="start" x="620" y="-858.1" font-family="Inter" font-size="13.00" fill="#9fb0c4"> </text>
+<text text-anchor="start" x="624" y="-858.1" font-family="Inter" font-size="10.00" fill="#9fb0c4">other repositories, not built here</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_1</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" d="M504,-633.5C504,-633.5 1164,-633.5 1164,-633.5 1170,-633.5 1176,-639.5 1176,-645.5 1176,-645.5 1176,-729 1176,-729 1176,-735 1170,-741 1164,-741 1164,-741 504,-741 504,-741 498,-741 492,-735 492,-729 492,-729 492,-645.5 492,-645.5 492,-639.5 498,-633.5 504,-633.5"></path>
+<text text-anchor="start" x="500" y="-727.6" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">Pricing inputs</text>
+</g>
+<g id="clust5" class="cluster">
+<title>cluster_2</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" d="M20,-498.5C20,-498.5 467,-498.5 467,-498.5 473,-498.5 479,-504.5 479,-510.5 479,-510.5 479,-585 479,-585 479,-591 473,-597 467,-597 467,-597 20,-597 20,-597 14,-597 8,-591 8,-585 8,-585 8,-510.5 8,-510.5 8,-504.5 14,-498.5 20,-498.5"></path>
+<text text-anchor="start" x="16" y="-583.6" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">Reference</text>
+</g>
+<g id="clust7" class="cluster">
+<title>cluster_3</title>
+<path fill="#1a1220" stroke="#f472b6" stroke-width="2" d="M516,-494C516,-494 942,-494 942,-494 948,-494 954,-500 954,-506 954,-506 954,-589.5 954,-589.5 954,-595.5 948,-601.5 942,-601.5 942,-601.5 516,-601.5 516,-601.5 510,-601.5 504,-595.5 504,-589.5 504,-589.5 504,-506 504,-506 504,-500 510,-494 516,-494"></path>
+<text text-anchor="start" x="512" y="-588.1" font-family="Inter" font-weight="bold" font-size="13.00" fill="#f9a8d4">Market-making core</text>
+<text text-anchor="start" x="642" y="-588.1" font-family="Inter" font-size="13.00" fill="#f9a8d4"> </text>
+<text text-anchor="start" x="646" y="-588.1" font-family="Inter" font-size="10.00" fill="#f9a8d4">latency critical · single writer</text>
+</g>
+<g id="clust9" class="cluster">
+<title>cluster_4</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" d="M991,-498.5C991,-498.5 1467,-498.5 1467,-498.5 1473,-498.5 1479,-504.5 1479,-510.5 1479,-510.5 1479,-585 1479,-585 1479,-591 1473,-597 1467,-597 1467,-597 991,-597 991,-597 985,-597 979,-591 979,-585 979,-585 979,-510.5 979,-510.5 979,-504.5 985,-498.5 991,-498.5"></path>
+<text text-anchor="start" x="987" y="-583.6" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">Dealer intervention</text>
+</g>
+<g id="clust12" class="cluster">
+<title>cluster_5</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" d="M281,-354.5C281,-354.5 455,-354.5 455,-354.5 461,-354.5 467,-360.5 467,-366.5 467,-366.5 467,-450 467,-450 467,-456 461,-462 455,-462 455,-462 281,-462 281,-462 275,-462 269,-456 269,-450 269,-450 269,-366.5 269,-366.5 269,-360.5 275,-354.5 281,-354.5"></path>
+<text text-anchor="start" x="277" y="-448.6" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">Post-trade</text>
+</g>
+<g id="clust13" class="cluster">
+<title>cluster_6</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" d="M566,-359C566,-359 1159,-359 1159,-359 1165,-359 1171,-365 1171,-371 1171,-371 1171,-445.5 1171,-445.5 1171,-451.5 1165,-457.5 1159,-457.5 1159,-457.5 566,-457.5 566,-457.5 560,-457.5 554,-451.5 554,-445.5 554,-445.5 554,-371 554,-371 554,-365 560,-359 566,-359"></path>
+<text text-anchor="start" x="562" y="-444.1" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">Distribution</text>
+</g>
+<g id="clust16" class="cluster">
+<title>cluster_7</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="5,2" d="M382,-232.5C382,-232.5 574,-232.5 574,-232.5 580,-232.5 586,-238.5 586,-244.5 586,-244.5 586,-310.5 586,-310.5 586,-316.5 580,-322.5 574,-322.5 574,-322.5 382,-322.5 382,-322.5 376,-322.5 370,-316.5 370,-310.5 370,-310.5 370,-244.5 370,-244.5 370,-238.5 376,-232.5 382,-232.5"></path>
+<text text-anchor="start" x="378" y="-309.1" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">Downstream</text>
+</g>
+<g id="clust17" class="cluster">
+<title>cluster_8</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="5,2" d="M623,-232.5C623,-232.5 1148,-232.5 1148,-232.5 1154,-232.5 1160,-238.5 1160,-244.5 1160,-244.5 1160,-310.5 1160,-310.5 1160,-316.5 1154,-322.5 1148,-322.5 1148,-322.5 623,-322.5 623,-322.5 617,-322.5 611,-316.5 611,-310.5 611,-310.5 611,-244.5 611,-244.5 611,-238.5 617,-232.5 623,-232.5"></path>
+<text text-anchor="start" x="619" y="-309.1" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">Clients</text>
+</g>
+<g id="clust20" class="cluster">
+<title>cluster_9</title>
+<path fill="#111823" stroke="#2a3646" stroke-width="1.2" d="M321,-112C321,-112 1135,-112 1135,-112 1141,-112 1147,-118 1147,-124 1147,-124 1147,-198.5 1147,-198.5 1147,-204.5 1141,-210.5 1135,-210.5 1135,-210.5 321,-210.5 321,-210.5 315,-210.5 309,-204.5 309,-198.5 309,-198.5 309,-124 309,-124 309,-118 315,-112 321,-112"></path>
+<text text-anchor="start" x="317" y="-197.1" font-family="Inter" font-weight="bold" font-size="13.00" fill="#9fb0c4">common</text>
+<text text-anchor="start" x="374" y="-197.1" font-family="Inter" font-size="13.00" fill="#9fb0c4"> </text>
+<text text-anchor="start" x="378" y="-197.1" font-family="Inter" font-size="10.00" fill="#9fb0c4">shared by every component</text>
+</g>
+
+<g id="node1" class="node">
+<title>BROKER</title>
+<path fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5,2" d="M694.5,-829.25C694.5,-829.25 577.5,-829.25 577.5,-829.25 571.5,-829.25 565.5,-823.25 565.5,-817.25 565.5,-817.25 565.5,-805.25 565.5,-805.25 565.5,-799.25 571.5,-793.25 577.5,-793.25 577.5,-793.25 694.5,-793.25 694.5,-793.25 700.5,-793.25 706.5,-799.25 706.5,-805.25 706.5,-805.25 706.5,-817.25 706.5,-817.25 706.5,-823.25 700.5,-829.25 694.5,-829.25"></path>
+<text text-anchor="start" x="581.5" y="-813" font-family="Inter" font-weight="bold" font-size="12.50" fill="#cbd5e1">Broker curve feed</text>
+<text text-anchor="start" x="596.5" y="-803.3" font-family="Inter" font-size="9.00" fill="#8794a7">forward mid points</text>
+</g>
+
+<g id="node2" class="node">
+<title>QUANT</title>
+<path fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5,2" d="M941.5,-829.25C941.5,-829.25 776.5,-829.25 776.5,-829.25 770.5,-829.25 764.5,-823.25 764.5,-817.25 764.5,-817.25 764.5,-805.25 764.5,-805.25 764.5,-799.25 770.5,-793.25 776.5,-793.25 776.5,-793.25 941.5,-793.25 941.5,-793.25 947.5,-793.25 953.5,-799.25 953.5,-805.25 953.5,-805.25 953.5,-817.25 953.5,-817.25 953.5,-823.25 947.5,-829.25 941.5,-829.25"></path>
+<text text-anchor="start" x="780.5" y="-813" font-family="Inter" font-weight="bold" font-size="12.50" fill="#cbd5e1">Quant &amp; aggregation repo</text>
+<text text-anchor="start" x="817" y="-803.3" font-family="Inter" font-size="9.00" fill="#8794a7">core ladder per pair</text>
+</g>
+
+
+<g id="node5" class="node">
+<title>FCE</title>
+<path fill="#122c4d" stroke="#60a5fa" stroke-width="1.7" d="M932,-698.75C932,-698.75 786,-698.75 786,-698.75 780,-698.75 774,-692.75 774,-686.75 774,-686.75 774,-665.75 774,-665.75 774,-659.75 780,-653.75 786,-653.75 786,-653.75 932,-653.75 932,-653.75 938,-653.75 944,-659.75 944,-665.75 944,-665.75 944,-686.75 944,-686.75 944,-692.75 938,-698.75 932,-698.75"></path>
+<text text-anchor="start" x="790" y="-682.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#dbeafe">forward-curve-engine</text>
+<text text-anchor="start" x="806.5" y="-672.8" font-family="Inter" font-size="9.00" fill="#a9c5ec">blend · interpolate · turns</text>
+<text text-anchor="start" x="809" y="-663.8" font-family="Inter" font-size="9.00" fill="#a9c5ec">bid/ask points per tenor</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>BROKER-&gt;FCE</title>
+<path fill="none" stroke="#60a5fa" stroke-width="1.6" d="M664.7,-793.13C703.35,-770.08 772.4,-728.9 816.93,-702.34"></path>
+<polygon fill="#60a5fa" stroke="#60a5fa" stroke-width="1.6" points="818.28,-704.39 823.04,-698.7 815.77,-700.18 818.28,-704.39"></polygon>
+<text text-anchor="middle" x="766.5" y="-752" font-family="Inter" font-size="10.00" fill="#b6c2d1"> curve points </text>
+</g>
+
+<g id="node3" class="node">
+<title>HEDGE</title>
+<path fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5,2" d="M1131,-833.75C1131,-833.75 1023,-833.75 1023,-833.75 1017,-833.75 1011,-827.75 1011,-821.75 1011,-821.75 1011,-800.75 1011,-800.75 1011,-794.75 1017,-788.75 1023,-788.75 1023,-788.75 1131,-788.75 1131,-788.75 1137,-788.75 1143,-794.75 1143,-800.75 1143,-800.75 1143,-821.75 1143,-821.75 1143,-827.75 1137,-833.75 1131,-833.75"></path>
+<text text-anchor="start" x="1035" y="-817.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#cbd5e1">Hedging repo</text>
+<text text-anchor="start" x="1027" y="-807.8" font-family="Inter" font-size="9.00" fill="#8794a7">exposure · auto-hedger</text>
+<text text-anchor="start" x="1050" y="-798.8" font-family="Inter" font-size="9.00" fill="#8794a7">skew signals</text>
+</g>
+
+
+
+<g id="node6" class="node">
+<title>SRC</title>
+<path fill="#122c4d" stroke="#60a5fa" stroke-width="1.7" d="M1148,-703.25C1148,-703.25 1014,-703.25 1014,-703.25 1008,-703.25 1002,-697.25 1002,-691.25 1002,-691.25 1002,-661.25 1002,-661.25 1002,-655.25 1008,-649.25 1014,-649.25 1014,-649.25 1148,-649.25 1148,-649.25 1154,-649.25 1160,-655.25 1160,-661.25 1160,-661.25 1160,-691.25 1160,-691.25 1160,-697.25 1154,-703.25 1148,-703.25"></path>
+<text text-anchor="start" x="1018" y="-687" font-family="Inter" font-weight="bold" font-size="12.50" fill="#dbeafe">spot-rate-composer</text>
+<text text-anchor="start" x="1038.5" y="-677.3" font-family="Inter" font-size="9.00" fill="#a9c5ec">platform entry point</text>
+<text text-anchor="start" x="1026.5" y="-668.3" font-family="Inter" font-size="9.00" fill="#a9c5ec">core ladder + hedge skew</text>
+<text text-anchor="start" x="1038.5" y="-659.3" font-family="Inter" font-size="9.00" fill="#a9c5ec">+ spot desk controls</text>
+</g>
+
+<g id="edge29" class="edge">
+<title>QUANT-&gt;SRC</title>
+<path fill="none" stroke="#60a5fa" stroke-width="1.6" d="M887.57,-793.13C923.92,-771.36 987.29,-733.39 1031.56,-706.87"></path>
+<polygon fill="#60a5fa" stroke="#60a5fa" stroke-width="1.6" points="1032.92,-708.91 1037.67,-703.21 1030.41,-704.7 1032.92,-708.91"></polygon>
+<text text-anchor="middle" x="986.5" y="-752" font-family="Inter" font-size="10.00" fill="#b6c2d1"> core ladder </text>
+</g>
+
+<g id="edge30" class="edge">
+<title>HEDGE-&gt;SRC</title>
+<path fill="none" stroke="#60a5fa" stroke-width="1.6" d="M1077.64,-788.88C1078.28,-767.63 1079.27,-734.73 1080.01,-710.15"></path>
+<polygon fill="#60a5fa" stroke="#60a5fa" stroke-width="1.6" points="1082.46,-710.2 1080.22,-703.13 1077.56,-710.05 1082.46,-710.2"></polygon>
+<text text-anchor="middle" x="1111.5" y="-752" font-family="Inter" font-size="10.00" fill="#b6c2d1"> skew signals </text>
+</g>
+
+<g id="node4" class="node">
+<title>FCC</title>
+<path fill="#122c4d" stroke="#60a5fa" stroke-width="1.7" d="M672,-698.75C672,-698.75 520,-698.75 520,-698.75 514,-698.75 508,-692.75 508,-686.75 508,-686.75 508,-665.75 508,-665.75 508,-659.75 514,-653.75 520,-653.75 520,-653.75 672,-653.75 672,-653.75 678,-653.75 684,-659.75 684,-665.75 684,-665.75 684,-686.75 684,-686.75 684,-692.75 678,-698.75 672,-698.75"></path>
+<text text-anchor="start" x="524" y="-682.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#dbeafe">forward-curve-console</text>
+<text text-anchor="start" x="562.5" y="-672.8" font-family="Inter" font-size="9.00" fill="#a9c5ec">forward desk UI</text>
+<text text-anchor="start" x="544.5" y="-663.8" font-family="Inter" font-size="9.00" fill="#a9c5ec">overrides · skews · turns</text>
+</g>
+
+
+<g id="edge31" class="edge">
+<title>FCC-&gt;FCE</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,2" d="M684.31,-676.25C710.75,-676.25 739.8,-676.25 766.5,-676.25"></path>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="766.6,-678.7 773.6,-676.25 766.6,-673.8 766.6,-678.7"></polygon>
+<text text-anchor="middle" x="729" y="-682.25" font-family="Inter" font-size="10.00" fill="#b6c2d1"> desk inputs </text>
+</g>
+
+<g id="node7" class="node">
+<title>RCC</title>
+<path fill="#2b1d4f" stroke="#a78bfa" stroke-width="1.7" d="M203.5,-559.25C203.5,-559.25 36.5,-559.25 36.5,-559.25 30.5,-559.25 24.5,-553.25 24.5,-547.25 24.5,-547.25 24.5,-526.25 24.5,-526.25 24.5,-520.25 30.5,-514.25 36.5,-514.25 36.5,-514.25 203.5,-514.25 203.5,-514.25 209.5,-514.25 215.5,-520.25 215.5,-526.25 215.5,-526.25 215.5,-547.25 215.5,-547.25 215.5,-553.25 209.5,-559.25 203.5,-559.25"></path>
+<text text-anchor="start" x="40.5" y="-543" font-family="Inter" font-weight="bold" font-size="12.50" fill="#ede9fe">reference-config-console</text>
+<text text-anchor="start" x="72" y="-533.3" font-family="Inter" font-size="9.00" fill="#c3b4ef">onboarding · spreading</text>
+<text text-anchor="start" x="72" y="-524.3" font-family="Inter" font-size="9.00" fill="#c3b4ef">limits · trading controls</text>
+</g>
+
+
+<g id="node8" class="node">
+<title>RCS</title>
+<path fill="#2b1d4f" stroke="#a78bfa" stroke-width="1.7" d="M450.5,-559.25C450.5,-559.25 285.5,-559.25 285.5,-559.25 279.5,-559.25 273.5,-553.25 273.5,-547.25 273.5,-547.25 273.5,-526.25 273.5,-526.25 273.5,-520.25 279.5,-514.25 285.5,-514.25 285.5,-514.25 450.5,-514.25 450.5,-514.25 456.5,-514.25 462.5,-520.25 462.5,-526.25 462.5,-526.25 462.5,-547.25 462.5,-547.25 462.5,-553.25 456.5,-559.25 450.5,-559.25"></path>
+<text text-anchor="start" x="289.5" y="-543" font-family="Inter" font-weight="bold" font-size="12.50" fill="#ede9fe">reference-config-service</text>
+<text text-anchor="start" x="312.5" y="-533.3" font-family="Inter" font-size="9.00" fill="#c3b4ef">clients · channels · profiles</text>
+<text text-anchor="start" x="318.5" y="-524.3" font-family="Inter" font-size="9.00" fill="#c3b4ef">limits · switches · roster</text>
+</g>
+
+
+
+<g id="node10" class="node">
+<title>QE</title>
+<path fill="#46192d" stroke="#f472b6" stroke-width="1.7" d="M926,-563.75C926,-563.75 792,-563.75 792,-563.75 786,-563.75 780,-557.75 780,-551.75 780,-551.75 780,-521.75 780,-521.75 780,-515.75 786,-509.75 792,-509.75 792,-509.75 926,-509.75 926,-509.75 932,-509.75 938,-515.75 938,-521.75 938,-521.75 938,-551.75 938,-551.75 938,-557.75 932,-563.75 926,-563.75"></path>
+<text text-anchor="start" x="817" y="-547.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#fce7f3">quote-engine</text>
+<text text-anchor="start" x="804.5" y="-537.8" font-family="Inter" font-size="9.00" fill="#e3a9c6">band → distribution graph</text>
+<text text-anchor="start" x="796" y="-528.8" font-family="Inter" font-size="9.00" fill="#e3a9c6">safety gate · quote ring cache</text>
+<text text-anchor="start" x="806.5" y="-519.8" font-family="Inter" font-size="9.00" fill="#e3a9c6">intake · routing · dispatch</text>
+</g>
+
+
+<g id="edge32" class="edge">
+<title>FCE-&gt;QE</title>
+<path fill="none" stroke="#60a5fa" stroke-width="1.6" d="M866.75,-653.98C869.99,-643.97 873.39,-631.77 875,-620.5 877.35,-604.07 874.48,-585.95 870.55,-570.87"></path>
+<polygon fill="#60a5fa" stroke="#60a5fa" stroke-width="1.6" points="872.8,-569.81 868.55,-563.73 868.08,-571.13 872.8,-569.81"></polygon>
+<text text-anchor="middle" x="912.5" y="-612.5" font-family="Inter" font-size="10.00" fill="#b6c2d1"> forward points </text>
+</g>
+
+<g id="edge33" class="edge">
+<title>SRC-&gt;QE</title>
+<path fill="none" stroke="#60a5fa" stroke-width="1.6" d="M1039.24,-649.39C1001.69,-626.13 946.53,-591.96 907.13,-567.56"></path>
+<polygon fill="#60a5fa" stroke="#60a5fa" stroke-width="1.6" points="908.19,-565.33 900.95,-563.73 905.61,-569.5 908.19,-565.33"></polygon>
+<text text-anchor="middle" x="1018.5" y="-612.5" font-family="Inter" font-size="10.00" fill="#b6c2d1"> spot ladder </text>
+</g>
+
+<g id="node11" class="node">
+<title>DIS</title>
+<path fill="#0e3a35" stroke="#2dd4bf" stroke-width="1.7" d="M1187,-559.25C1187,-559.25 1007,-559.25 1007,-559.25 1001,-559.25 995,-553.25 995,-547.25 995,-547.25 995,-526.25 995,-526.25 995,-520.25 1001,-514.25 1007,-514.25 1007,-514.25 1187,-514.25 1187,-514.25 1193,-514.25 1199,-520.25 1199,-526.25 1199,-526.25 1199,-547.25 1199,-547.25 1199,-553.25 1193,-559.25 1187,-559.25"></path>
+<text text-anchor="start" x="1011" y="-543" font-family="Inter" font-weight="bold" font-size="12.50" fill="#ccfbf1">dealer-intervention-service</text>
+<text text-anchor="start" x="1056" y="-533.3" font-family="Inter" font-size="9.00" fill="#94d9cc">tickets · desk roster</text>
+<text text-anchor="start" x="1044" y="-524.3" font-family="Inter" font-size="9.00" fill="#94d9cc">dealer prices &amp; decisions</text>
+</g>
+
+
+<g id="node12" class="node">
+<title>DIC</title>
+<path fill="#0e3a35" stroke="#2dd4bf" stroke-width="1.7" d="M1451,-559.25C1451,-559.25 1269,-559.25 1269,-559.25 1263,-559.25 1257,-553.25 1257,-547.25 1257,-547.25 1257,-526.25 1257,-526.25 1257,-520.25 1263,-514.25 1269,-514.25 1269,-514.25 1451,-514.25 1451,-514.25 1457,-514.25 1463,-520.25 1463,-526.25 1463,-526.25 1463,-547.25 1463,-547.25 1463,-553.25 1457,-559.25 1451,-559.25"></path>
+<text text-anchor="start" x="1273" y="-543" font-family="Inter" font-weight="bold" font-size="12.50" fill="#ccfbf1">dealer-intervention-console</text>
+<text text-anchor="start" x="1320.5" y="-533.3" font-family="Inter" font-size="9.00" fill="#94d9cc">claim · price · pass</text>
+<text text-anchor="start" x="1319" y="-524.3" font-family="Inter" font-size="9.00" fill="#94d9cc">RFQ watch · blotter</text>
+</g>
+
+
+
+<g id="edge35" class="edge">
+<title>RCC-&gt;RCS</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,2" d="M215.53,-536.75C232.12,-536.75 249.44,-536.75 266.2,-536.75"></path>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="266.34,-539.2 273.34,-536.75 266.34,-534.3 266.34,-539.2"></polygon>
+<text text-anchor="middle" x="244.5" y="-542.75" font-family="Inter" font-size="10.00" fill="#b6c2d1"> edits </text>
+</g>
+
+<g id="node9" class="node">
+<title>DE</title>
+<path fill="#46192d" stroke="#f472b6" stroke-width="1.7" d="M655.5,-563.75C655.5,-563.75 532.5,-563.75 532.5,-563.75 526.5,-563.75 520.5,-557.75 520.5,-551.75 520.5,-551.75 520.5,-521.75 520.5,-521.75 520.5,-515.75 526.5,-509.75 532.5,-509.75 532.5,-509.75 655.5,-509.75 655.5,-509.75 661.5,-509.75 667.5,-515.75 667.5,-521.75 667.5,-521.75 667.5,-551.75 667.5,-551.75 667.5,-557.75 661.5,-563.75 655.5,-563.75"></path>
+<text text-anchor="start" x="556" y="-547.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#fce7f3">deal-engine</text>
+<text text-anchor="start" x="568.5" y="-537.8" font-family="Inter" font-size="9.00" fill="#e3a9c6">order intake</text>
+<text text-anchor="start" x="536.5" y="-528.8" font-family="Inter" font-size="9.00" fill="#e3a9c6">vetting lanes · hold window</text>
+<text text-anchor="start" x="563.5" y="-519.8" font-family="Inter" font-size="9.00" fill="#e3a9c6">accept / reject</text>
+</g>
+
+<g id="edge36" class="edge">
+<title>RCS-&gt;DE</title>
+<path fill="none" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="5,2" d="M462.9,-520.49C479.63,-519.7 496.36,-520.01 513.09,-521.41"></path>
+<polygon fill="#c084fc" stroke="#c084fc" stroke-width="1.6" points="513.06,-523.87 520.26,-522.08 513.52,-518.99 513.06,-523.87"></polygon>
+
+
+</g>
+
+<g id="node13" class="node">
+<title>DCS</title>
+<path fill="#12361f" stroke="#4ade80" stroke-width="1.7" d="M438.5,-424.25C438.5,-424.25 297.5,-424.25 297.5,-424.25 291.5,-424.25 285.5,-418.25 285.5,-412.25 285.5,-412.25 285.5,-382.25 285.5,-382.25 285.5,-376.25 291.5,-370.25 297.5,-370.25 297.5,-370.25 438.5,-370.25 438.5,-370.25 444.5,-370.25 450.5,-376.25 450.5,-382.25 450.5,-382.25 450.5,-412.25 450.5,-412.25 450.5,-418.25 444.5,-424.25 438.5,-424.25"></path>
+<text text-anchor="start" x="301.5" y="-408" font-family="Inter" font-weight="bold" font-size="12.50" fill="#dcfce7">deal-capture-service</text>
+<text text-anchor="start" x="308" y="-398.3" font-family="Inter" font-size="9.00" fill="#9fd8b0">deal journal · deal document</text>
+<text text-anchor="start" x="325.5" y="-389.3" font-family="Inter" font-size="9.00" fill="#9fd8b0">settlement hand-off</text>
+<text text-anchor="start" x="343" y="-380.3" font-family="Inter" font-size="9.00" fill="#9fd8b0">deal stream</text>
+</g>
+
+
+
+<g id="edge34" class="edge">
+<title>DE-&gt;QE</title>
+<path fill="none" stroke="#a78bfa" stroke-width="1.6" d="M674.83,-536.75C705.73,-536.75 741.08,-536.75 772.49,-536.75"></path>
+<polygon fill="#a78bfa" stroke="#a78bfa" stroke-width="1.6" points="674.82,-534.3 667.82,-536.75 674.82,-539.2 674.82,-534.3"></polygon>
+<polygon fill="#a78bfa" stroke="#a78bfa" stroke-width="1.6" points="772.55,-539.2 779.55,-536.75 772.55,-534.3 772.55,-539.2"></polygon>
+<text text-anchor="middle" x="723.75" y="-542.75" font-family="Inter" font-size="10.00" fill="#b6c2d1"> orders ⇄ quotes </text>
+</g>
+
+<g id="edge39" class="edge">
+<title>DE-&gt;DCS</title>
+<path fill="none" stroke="#4ade80" stroke-width="1.6" d="M551.49,-509.89C513.26,-486.63 457.1,-452.46 417,-428.06"></path>
+<polygon fill="#4ade80" stroke="#4ade80" stroke-width="1.6" points="417.96,-425.78 410.7,-424.23 415.41,-429.96 417.96,-425.78"></polygon>
+<text text-anchor="middle" x="540.5" y="-473" font-family="Inter" font-size="10.00" fill="#b6c2d1"> accepted deals </text>
+</g>
+
+<g id="edge37" class="edge">
+<title>QE-&gt;DIS</title>
+<path fill="none" stroke="#2dd4bf" stroke-width="1.6" d="M945.13,-518.22C959.24,-516.9 973.35,-516.44 987.46,-516.81"></path>
+<polygon fill="#2dd4bf" stroke="#2dd4bf" stroke-width="1.6" points="944.73,-515.8 938.02,-518.95 945.24,-520.67 944.73,-515.8"></polygon>
+<polygon fill="#2dd4bf" stroke="#2dd4bf" stroke-width="1.6" points="987.76,-519.28 994.85,-517.09 987.94,-514.38 987.76,-519.28"></polygon>
+
+
+
+</g>
+
+<g id="node14" class="node">
+<title>FIXG</title>
+<path fill="#3a2a10" stroke="#f5a524" stroke-width="1.7" d="M705.5,-419.75C705.5,-419.75 582.5,-419.75 582.5,-419.75 576.5,-419.75 570.5,-413.75 570.5,-407.75 570.5,-407.75 570.5,-386.75 570.5,-386.75 570.5,-380.75 576.5,-374.75 582.5,-374.75 582.5,-374.75 705.5,-374.75 705.5,-374.75 711.5,-374.75 717.5,-380.75 717.5,-386.75 717.5,-386.75 717.5,-407.75 717.5,-407.75 717.5,-413.75 711.5,-419.75 705.5,-419.75"></path>
+<text text-anchor="start" x="586.5" y="-403.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#ffe4b5">fix-client-gateway</text>
+<text text-anchor="start" x="604.5" y="-393.8" font-family="Inter" font-size="9.00" fill="#d9b98a">direct FIX sessions</text>
+<text text-anchor="start" x="600" y="-384.8" font-family="Inter" font-size="9.00" fill="#d9b98a">stream · RFQ · orders</text>
+</g>
+
+<g id="edge40" class="edge">
+<title>QE-&gt;FIXG</title>
+<path fill="none" stroke="#f5a524" stroke-width="1.6" d="M818.56,-509.89C779.88,-485.15 721.91,-448.08 683.54,-423.53"></path>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="684.77,-421.41 677.55,-419.71 682.13,-425.54 684.77,-421.41"></polygon>
+<text text-anchor="middle" x="789.5" y="-473" font-family="Inter" font-size="10.00" fill="#b6c2d1"> quotes </text>
+</g>
+
+<g id="node15" class="node">
+<title>PORT</title>
+<path fill="#3a2a10" stroke="#f5a524" stroke-width="1.7" d="M931,-419.75C931,-419.75 787,-419.75 787,-419.75 781,-419.75 775,-413.75 775,-407.75 775,-407.75 775,-386.75 775,-386.75 775,-380.75 781,-374.75 787,-374.75 787,-374.75 931,-374.75 931,-374.75 937,-374.75 943,-380.75 943,-386.75 943,-386.75 943,-407.75 943,-407.75 943,-413.75 937,-419.75 931,-419.75"></path>
+<text text-anchor="start" x="791" y="-403.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#ffe4b5">client-portal-gateway</text>
+<text text-anchor="start" x="815" y="-393.8" font-family="Inter" font-size="9.00" fill="#d9b98a">bank's own portal UI</text>
+<text text-anchor="start" x="834.5" y="-384.8" font-family="Inter" font-size="9.00" fill="#d9b98a">WebSocket</text>
+</g>
+
+
+<g id="edge41" class="edge">
+<title>QE-&gt;PORT</title>
+<path fill="none" stroke="#f5a524" stroke-width="1.6" d="M868.19,-509.91C870.96,-500.88 873.63,-490.61 875,-481 877.61,-462.79 873.79,-442.5 869.24,-426.57"></path>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="871.49,-425.57 867.11,-419.58 866.8,-426.99 871.49,-425.57"></polygon>
+<text text-anchor="middle" x="894.5" y="-473" font-family="Inter" font-size="10.00" fill="#b6c2d1"> quotes </text>
+</g>
+
+<g id="node16" class="node">
+<title>VEN</title>
+<path fill="#3a2a10" stroke="#f5a524" stroke-width="1.7" d="M1143,-419.75C1143,-419.75 1013,-419.75 1013,-419.75 1007,-419.75 1001,-413.75 1001,-407.75 1001,-407.75 1001,-386.75 1001,-386.75 1001,-380.75 1007,-374.75 1013,-374.75 1013,-374.75 1143,-374.75 1143,-374.75 1149,-374.75 1155,-380.75 1155,-386.75 1155,-386.75 1155,-407.75 1155,-407.75 1155,-413.75 1149,-419.75 1143,-419.75"></path>
+<text text-anchor="start" x="1017" y="-403.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#ffe4b5">venue-api-gateway</text>
+<text text-anchor="start" x="1017.5" y="-393.8" font-family="Inter" font-size="9.00" fill="#d9b98a">hosted venues · multi-dealer</text>
+<text text-anchor="start" x="1029.5" y="-384.8" font-family="Inter" font-size="9.00" fill="#d9b98a">one adapter per venue</text>
+</g>
+
+<g id="edge42" class="edge">
+<title>QE-&gt;VEN</title>
+<path fill="none" stroke="#f5a524" stroke-width="1.6" d="M900.19,-509.89C939.59,-485.15 998.64,-448.08 1037.73,-423.53"></path>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="1039.2,-425.5 1043.82,-419.71 1036.59,-421.35 1039.2,-425.5"></polygon>
+<text text-anchor="middle" x="980.5" y="-473" font-family="Inter" font-size="10.00" fill="#b6c2d1"> quotes </text>
+</g>
+
+
+<g id="edge38" class="edge">
+<title>DIS-&gt;DIC</title>
+<path fill="none" stroke="#2dd4bf" stroke-width="1.6" d="M1206.4,-552.97C1220.81,-553.58 1235.21,-553.59 1249.62,-553.01"></path>
+<polygon fill="#2dd4bf" stroke="#2dd4bf" stroke-width="1.6" points="1206.33,-550.51 1199.22,-552.61 1206.09,-555.4 1206.33,-550.51"></polygon>
+<polygon fill="#2dd4bf" stroke="#2dd4bf" stroke-width="1.6" points="1249.81,-555.45 1256.69,-552.67 1249.58,-550.56 1249.81,-555.45"></polygon>
+</g>
+
+
+
+<g id="node17" class="node">
+<title>SET</title>
+<path fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5,2" d="M557.5,-284.5C557.5,-284.5 398.5,-284.5 398.5,-284.5 392.5,-284.5 386.5,-278.5 386.5,-272.5 386.5,-272.5 386.5,-260.5 386.5,-260.5 386.5,-254.5 392.5,-248.5 398.5,-248.5 398.5,-248.5 557.5,-248.5 557.5,-248.5 563.5,-248.5 569.5,-254.5 569.5,-260.5 569.5,-260.5 569.5,-272.5 569.5,-272.5 569.5,-278.5 563.5,-284.5 557.5,-284.5"></path>
+<text text-anchor="start" x="402.5" y="-268.25" font-family="Inter" font-weight="bold" font-size="12.50" fill="#cbd5e1">Settlement &amp; back office</text>
+<text text-anchor="start" x="454.5" y="-258.55" font-family="Inter" font-size="9.00" fill="#8794a7">other team</text>
+</g>
+
+<g id="edge46" class="edge">
+<title>DCS-&gt;SET</title>
+<path fill="none" stroke="#4ade80" stroke-width="1.6" d="M390.26,-370.2C410.28,-346.76 439.41,-312.67 458.53,-290.29"></path>
+<polygon fill="#4ade80" stroke="#4ade80" stroke-width="1.6" points="460.48,-291.78 463.16,-284.87 456.75,-288.6 460.48,-291.78"></polygon>
+<text text-anchor="middle" x="464" y="-333.5" font-family="Inter" font-size="10.00" fill="#b6c2d1"> deal documents </text>
+</g>
+
+
+<g id="node18" class="node">
+<title>C1</title>
+<path fill="#1c2330" stroke="#94a3b8" stroke-width="1.7" d="M736.5,-284.5C736.5,-284.5 639.5,-284.5 639.5,-284.5 633.5,-284.5 627.5,-278.5 627.5,-272.5 627.5,-272.5 627.5,-260.5 627.5,-260.5 627.5,-254.5 633.5,-248.5 639.5,-248.5 639.5,-248.5 736.5,-248.5 736.5,-248.5 742.5,-248.5 748.5,-254.5 748.5,-260.5 748.5,-260.5 748.5,-272.5 748.5,-272.5 748.5,-278.5 742.5,-284.5 736.5,-284.5"></path>
+<text text-anchor="start" x="643.5" y="-264.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#e2e8f0">FIX API clients</text>
+</g>
+
+<g id="edge43" class="edge">
+<title>FIXG-&gt;C1</title>
+<path fill="none" stroke="#f5a524" stroke-width="1.6" d="M653.61,-368.13C661.46,-345.16 672.43,-313.05 679.86,-291.33"></path>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="651.21,-367.57 651.27,-374.99 655.85,-369.16 651.21,-367.57"></polygon>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="682.19,-292.08 682.13,-284.67 677.55,-290.5 682.19,-292.08"></polygon>
+<text text-anchor="middle" x="677" y="-333.5" font-family="Inter" font-size="10.00" fill="#b6c2d1"> FIX </text>
+</g>
+
+
+<g id="node19" class="node">
+<title>C2</title>
+<path fill="#1c2330" stroke="#94a3b8" stroke-width="1.7" d="M900,-284.5C900,-284.5 818,-284.5 818,-284.5 812,-284.5 806,-278.5 806,-272.5 806,-272.5 806,-260.5 806,-260.5 806,-254.5 812,-248.5 818,-248.5 818,-248.5 900,-248.5 900,-248.5 906,-248.5 912,-254.5 912,-260.5 912,-260.5 912,-272.5 912,-272.5 912,-278.5 906,-284.5 900,-284.5"></path>
+<text text-anchor="start" x="822" y="-264.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#e2e8f0">Portal users</text>
+</g>
+
+
+<g id="edge44" class="edge">
+<title>PORT-&gt;C2</title>
+<path fill="none" stroke="#f5a524" stroke-width="1.6" d="M868.88,-368.13C871.39,-359.68 873.74,-350.31 875,-341.5 877.42,-324.62 873.27,-305.83 868.6,-291.42"></path>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="866.49,-367.57 866.75,-374.98 871.17,-369.02 866.49,-367.57"></polygon>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="870.89,-290.54 866.29,-284.72 866.25,-292.14 870.89,-290.54"></polygon>
+<text text-anchor="middle" x="887.5" y="-333.5" font-family="Inter" font-size="10.00" fill="#b6c2d1"> wss </text>
+</g>
+
+<g id="node20" class="node">
+<title>C3</title>
+<path fill="#1c2330" stroke="#94a3b8" stroke-width="1.7" d="M1132,-284.5C1132,-284.5 982,-284.5 982,-284.5 976,-284.5 970,-278.5 970,-272.5 970,-272.5 970,-260.5 970,-260.5 970,-254.5 976,-248.5 982,-248.5 982,-248.5 1132,-248.5 1132,-248.5 1138,-248.5 1144,-254.5 1144,-260.5 1144,-260.5 1144,-272.5 1144,-272.5 1144,-278.5 1138,-284.5 1132,-284.5"></path>
+<text text-anchor="start" x="986" y="-264.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#e2e8f0">Venue &amp; platform users</text>
+</g>
+
+<g id="edge45" class="edge">
+<title>VEN-&gt;C3</title>
+<path fill="none" stroke="#f5a524" stroke-width="1.6" d="M1073.36,-367.8C1069.63,-344.94 1064.45,-313.2 1060.93,-291.58"></path>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="1070.99,-368.48 1074.53,-374.99 1075.82,-367.69 1070.99,-368.48"></polygon>
+<polygon fill="#f5a524" stroke="#f5a524" stroke-width="1.6" points="1063.35,-291.18 1059.8,-284.67 1058.51,-291.97 1063.35,-291.18"></polygon>
+<text text-anchor="middle" x="1095.5" y="-333.5" font-family="Inter" font-size="10.00" fill="#b6c2d1"> venue API </text>
+</g>
+
+
+
+
+<g id="node23" class="node">
+<title>RDC</title>
+<path fill="#2b1d4f" stroke="#a78bfa" stroke-width="1.7" d="M905.5,-172.75C905.5,-172.75 812.5,-172.75 812.5,-172.75 806.5,-172.75 800.5,-166.75 800.5,-160.75 800.5,-160.75 800.5,-139.75 800.5,-139.75 800.5,-133.75 806.5,-127.75 812.5,-127.75 812.5,-127.75 905.5,-127.75 905.5,-127.75 911.5,-127.75 917.5,-133.75 917.5,-139.75 917.5,-139.75 917.5,-160.75 917.5,-160.75 917.5,-166.75 911.5,-172.75 905.5,-172.75"></path>
+<text text-anchor="start" x="816.5" y="-156.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#ede9fe">refdata-client</text>
+<text text-anchor="start" x="821.5" y="-146.8" font-family="Inter" font-size="9.00" fill="#c3b4ef">snapshot + deltas</text>
+<text text-anchor="start" x="816.5" y="-137.8" font-family="Inter" font-size="9.00" fill="#c3b4ef">in every component</text>
+</g>
+
+
+<g id="node21" class="node">
+<title>CON</title>
+<path fill="#1e2250" stroke="#818cf8" stroke-width="1.7" d="M493,-172.75C493,-172.75 337,-172.75 337,-172.75 331,-172.75 325,-166.75 325,-160.75 325,-160.75 325,-139.75 325,-139.75 325,-133.75 331,-127.75 337,-127.75 337,-127.75 493,-127.75 493,-127.75 499,-127.75 505,-133.75 505,-139.75 505,-139.75 505,-160.75 505,-160.75 505,-166.75 499,-172.75 493,-172.75"></path>
+<text text-anchor="start" x="391.5" y="-156.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#e0e7ff">conduit</text>
+<text text-anchor="start" x="341" y="-146.8" font-family="Inter" font-size="9.00" fill="#b0b8ee">stream · keyed state · request/reply</text>
+<text text-anchor="start" x="347.5" y="-137.8" font-family="Inter" font-size="9.00" fill="#b0b8ee">Chronicle Queue / Map → Aeron</text>
+</g>
+
+<g id="node22" class="node">
+<title>DOM</title>
+<path fill="#1e2250" stroke="#818cf8" stroke-width="1.7" d="M731,-172.75C731,-172.75 575,-172.75 575,-172.75 569,-172.75 563,-166.75 563,-160.75 563,-160.75 563,-139.75 563,-139.75 563,-133.75 569,-127.75 575,-127.75 575,-127.75 731,-127.75 731,-127.75 737,-127.75 743,-133.75 743,-139.75 743,-139.75 743,-160.75 743,-160.75 743,-166.75 737,-172.75 731,-172.75"></path>
+<text text-anchor="start" x="579" y="-156.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#e0e7ff">domain · codec · chrono</text>
+<text text-anchor="start" x="588" y="-146.8" font-family="Inter" font-size="9.00" fill="#b0b8ee">ladders · quotes · orders · deals</text>
+<text text-anchor="start" x="587.5" y="-137.8" font-family="Inter" font-size="9.00" fill="#b0b8ee">flyweight codecs · replay clock</text>
+</g>
+
+
+
+<g id="node24" class="node">
+<title>KIT</title>
+<path fill="#1e2250" stroke="#818cf8" stroke-width="1.7" d="M1119,-172.75C1119,-172.75 987,-172.75 987,-172.75 981,-172.75 975,-166.75 975,-160.75 975,-160.75 975,-139.75 975,-139.75 975,-133.75 981,-127.75 987,-127.75 987,-127.75 1119,-127.75 1119,-127.75 1125,-127.75 1131,-133.75 1131,-139.75 1131,-139.75 1131,-160.75 1131,-160.75 1131,-166.75 1125,-172.75 1119,-172.75"></path>
+<text text-anchor="start" x="991" y="-156.5" font-family="Inter" font-weight="bold" font-size="12.50" fill="#e0e7ff">gateway-kit · testkit</text>
+<text text-anchor="start" x="1014" y="-146.8" font-family="Inter" font-size="9.00" fill="#b0b8ee">sessions · throttles</text>
+<text text-anchor="start" x="1004" y="-137.8" font-family="Inter" font-size="9.00" fill="#b0b8ee">scripted clients · replay</text>
+</g>
+
+
+<g id="node25" class="node">
+<title>legend</title>
+<text text-anchor="start" x="668.5" y="-54" font-family="Inter" font-size="10.00" fill="#7f8ea3">blue = prices · pink = market-making core · amber = client traffic · green = deals</text>
+<text text-anchor="start" x="610" y="-43" font-family="Inter" font-size="10.00" fill="#7f8ea3">teal = tickets and dealer events · purple dashed = config snapshots and deltas (sent to every component)</text>
+<text text-anchor="start" x="781.5" y="-32" font-family="Inter" font-size="10.00" fill="#7f8ea3">grey dashed = other repositories</text>
+<text text-anchor="start" x="672.5" y="-21" font-family="Inter" font-size="10.00" fill="#7f8ea3">the hedging repo also subscribes to the deal stream from deal-capture-service</text>
+<text text-anchor="start" x="656" y="-10" font-family="Inter" font-size="10.00" fill="#7f8ea3">every arrow is a conduit channel: Chronicle Queue / Map in phase 1, Aeron in phase 2</text>
+</g>
+
+</g>
+</svg></figure>
+<h2 id="foundations">Foundations</h2><div class="cards"><a class="card acc-client" href="01-scope-and-context.html"><span class="card-num">01</span><span class="card-title">Scope, Context and Repository Boundaries</span><span class="card-desc">What this repository builds, what comes from the quant and hedging repositories, what goes to settlement.</span></a><a class="card acc-core" href="02-architecture-overview.html"><span class="card-num">02</span><span class="card-title">Architecture Overview</span><span class="card-desc">The stacked architecture, the price and deal paths, the three main journeys, deployment and technology baseline.</span></a><a class="card acc-msg" href="03-domain-vocabulary.html"><span class="card-num">03</span><span class="card-title">Domain Vocabulary and Shared Model</span><span class="card-desc">Ladders, bands, channels, quotes, orders, deals; the shared model and key formats.</span></a><a class="card acc-msg" href="04-conduit-messaging.html"><span class="card-num">04</span><span class="card-title">Conduit — Messaging Abstraction</span><span class="card-desc">Stream, keyed-state and request/reply interfaces; Chronicle first, Aeron later; channel catalogue.</span></a></div><h2 id="market-making-core">Market-making core</h2><div class="cards"><a class="card acc-core" href="05-quote-engine-pricing.html"><span class="card-num">05</span><span class="card-title">Quote Engine — Pricing Pipeline</span><span class="card-desc">Band graph and distribution graph node by node, batch fencing, safety gate, subscription wiring.</span></a><a class="card acc-core" href="06-request-intake-and-routing.html"><span class="card-num">06</span><span class="card-title">Quote Request Intake and Routing</span><span class="card-desc">Intake checks, admission rules, auto versus dealer routing with fallback, the client RFQ flow.</span></a><a class="card acc-core" href="07-quote-cache-and-dispatch.html"><span class="card-num">07</span><span class="card-title">Quote Handling, Quote Ring Cache and Dispatch</span><span class="card-desc">Quote keys, the quote ring cache, bulk quote dispatch and outbound guards.</span></a><a class="card acc-core" href="08-deal-engine-vetting.html"><span class="card-num">08</span><span class="card-title">Deal Engine — Order Intake and Vetting Pipeline</span><span class="card-desc">Order intake, vetting lanes with account affinity, pre-hold rules, hold window, accept and reject.</span></a></div><h2 id="around-the-core">Around the core</h2><div class="cards"><a class="card acc-human" href="09-dealer-intervention.html"><span class="card-num">09</span><span class="card-title">Dealer Intervention — Service and Console</span><span class="card-desc">Ticket lifecycle, desk roster, the four dealer flows and the dealer console.</span></a><a class="card acc-pricing" href="10-spot-and-forward-pricing.html"><span class="card-num">10</span><span class="card-title">Spot Rate Composer, Forward Curve Engine and Console</span><span class="card-desc">Platform entry point, hedge skew and desk controls, forward curve building and the forward desk UI.</span></a><a class="card acc-post" href="11-deal-capture.html"><span class="card-num">11</span><span class="card-title">Deal Capture Service</span><span class="card-desc">Deal journal, deal document, settlement hand-off and the deal stream.</span></a><a class="card acc-ref" href="12-reference-config.html"><span class="card-num">12</span><span class="card-title">Reference Config Service, Client Library and Console</span><span class="card-desc">What configuration holds, change rules, snapshot + delta client, onboarding console.</span></a><a class="card acc-gateway" href="13-client-gateways.html"><span class="card-num">13</span><span class="card-title">Client Gateways</span><span class="card-desc">FIX, portal and venue gateways: shared design, flows and FIX mapping.</span></a></div><h2 id="running-it">Running it</h2><div class="cards"><a class="card acc-warn" href="14-non-functional-design.html"><span class="card-num">14</span><span class="card-title">Non-functional Design</span><span class="card-desc">Threading, failover, deterministic replay, observability, security and testing.</span></a><a class="card acc-client" href="15-repository-layout-and-roadmap.html"><span class="card-num">15</span><span class="card-title">Repository Layout, Roadmap and Open Questions</span><span class="card-desc">Module layout, dependency rules, phased roadmap and the questions still open.</span></a></div>
+<footer>Generated from the Markdown sources in <code>docs/design/src</code> · 2026-12-03 16:33</footer></main></div>
+<script>window.__SEARCH_INDEX = [{"d": "01", "t": "01 \u00b7 Scope, Context and Repository Boundaries", "u": "01-scope-and-context.html"}, {"d": "02", "t": "02 \u00b7 Architecture Overview", "u": "02-architecture-overview.html"}, {"d": "03", "t": "03 \u00b7 Domain Vocabulary and Shared Model", "u": "03-domain-vocabulary.html"}, {"d": "04", "t": "04 \u00b7 Conduit \u2014 Messaging Abstraction", "u": "04-conduit-messaging.html"}, {"d": "05", "t": "05 \u00b7 Quote Engine \u2014 Pricing Pipeline", "u": "05-quote-engine-pricing.html"}, {"d": "06", "t": "06 \u00b7 Quote Request Intake and Routing", "u": "06-request-intake-and-routing.html"}, {"d": "07", "t": "07 \u00b7 Quote Handling, Quote Ring Cache and Dispatch", "u": "07-quote-cache-and-dispatch.html"}, {"d": "08", "t": "08 \u00b7 Deal Engine \u2014 Order Intake and Vetting Pipeline", "u": "08-deal-engine-vetting.html"}, {"d": "09", "t": "09 \u00b7 Dealer Intervention \u2014 Service and Console", "u": "09-dealer-intervention.html"}, {"d": "10", "t": "10 \u00b7 Spot Rate Composer, Forward Curve Engine and Console", "u": "10-spot-and-forward-pricing.html"}, {"d": "11", "t": "11 \u00b7 Deal Capture Service", "u": "11-deal-capture.html"}, {"d": "12", "t": "12 \u00b7 Reference Config Service, Client Library and Console", "u": "12-reference-config.html"}, {"d": "13", "t": "13 \u00b7 Client Gateways", "u": "13-client-gateways.html"}, {"d": "14", "t": "14 \u00b7 Non-functional Design", "u": "14-non-functional-design.html"}, {"d": "15", "t": "15 \u00b7 Repository Layout, Roadmap and Open Questions", "u": "15-repository-layout-and-roadmap.html"}, {"d": "01", "t": "1. Purpose", "u": "01-scope-and-context.html#1-purpose"}, {"d": "01", "t": "2. The platform in one\npicture", "u": "01-scope-and-context.html#2-the-platform-in-one-picture"}, {"d": "01", "t": "3. In scope", "u": "01-scope-and-context.html#3-in-scope"}, {"d": "01", "t": "4. Out of scope (other\nrepositories / teams)", "u": "01-scope-and-context.html#4-out-of-scope-other-repositories--teams"}, {"d": "01", "t": "5. Proposed repository split", "u": "01-scope-and-context.html#5-proposed-repository-split"}, {"d": "01", "t": "6. Design principles", "u": "01-scope-and-context.html#6-design-principles"}, {"d": "02", "t": "1. Architecture stack", "u": "02-architecture-overview.html#1-architecture-stack"}, {"d": "02", "t": "2. The two main paths", "u": "02-architecture-overview.html#2-the-two-main-paths"}, {"d": "02", "t": "Price path: spot ladder\nto client quote", "u": "02-architecture-overview.html#price-path-spot-ladder-to-client-quote"}, {"d": "02", "t": "Deal path: client order\nto captured deal", "u": "02-architecture-overview.html#deal-path-client-order-to-captured-deal"}, {"d": "02", "t": "3. The three main journeys", "u": "02-architecture-overview.html#3-the-three-main-journeys"}, {"d": "02", "t": "3.1 Streaming price to client", "u": "02-architecture-overview.html#31-streaming-price-to-client"}, {"d": "02", "t": "3.2\nClient request for quote (RFQ), auto or dealer-priced", "u": "02-architecture-overview.html#32-client-request-for-quote-rfq-auto-or-dealer-priced"}, {"d": "02", "t": "3.3 Deal", "u": "02-architecture-overview.html#33-deal"}, {"d": "02", "t": "4. Deployment view", "u": "02-architecture-overview.html#4-deployment-view"}, {"d": "02", "t": "5. Technology\nbaseline (proposed, to confirm)", "u": "02-architecture-overview.html#5-technology-baseline-proposed-to-confirm"}, {"d": "03", "t": "1. Why a vocabulary", "u": "03-domain-vocabulary.html#1-why-a-vocabulary"}, {"d": "03", "t": "2. Pricing terms", "u": "03-domain-vocabulary.html#2-pricing-terms"}, {"d": "03", "t": "3. Request and quote terms", "u": "03-domain-vocabulary.html#3-request-and-quote-terms"}, {"d": "03", "t": "4. Deal terms", "u": "03-domain-vocabulary.html#4-deal-terms"}, {"d": "03", "t": "5. Shared model\n(common/domain)", "u": "03-domain-vocabulary.html#5-shared-model-commondomain"}, {"d": "03", "t": "6. Keys and identifiers", "u": "03-domain-vocabulary.html#6-keys-and-identifiers"}, {"d": "04", "t": "1. Goal", "u": "04-conduit-messaging.html#1-goal"}, {"d": "04", "t": "2. Three communication shapes", "u": "04-conduit-messaging.html#2-three-communication-shapes"}, {"d": "04", "t": "3. Rules the API enforces", "u": "04-conduit-messaging.html#3-rules-the-api-enforces"}, {"d": "04", "t": "4. Channel catalogue", "u": "04-conduit-messaging.html#4-channel-catalogue"}, {"d": "04", "t": "5. Why these transports", "u": "04-conduit-messaging.html#5-why-these-transports"}, {"d": "04", "t": "6. Module layout", "u": "04-conduit-messaging.html#6-module-layout"}, {"d": "05", "t": "1. Summary", "u": "05-quote-engine-pricing.html#1-summary"}, {"d": "05", "t": "2. Wiring", "u": "05-quote-engine-pricing.html#2-wiring"}, {"d": "05", "t": "3. Band lane nodes", "u": "05-quote-engine-pricing.html#3-band-lane-nodes"}, {"d": "05", "t": "4. Distribution graph nodes", "u": "05-quote-engine-pricing.html#4-distribution-graph-nodes"}, {"d": "05", "t": "5. When graphs compute", "u": "05-quote-engine-pricing.html#5-when-graphs-compute"}, {"d": "05", "t": "6. Subscription wiring", "u": "05-quote-engine-pricing.html#6-subscription-wiring"}, {"d": "05", "t": "7. Inputs that change the\ngraph live", "u": "05-quote-engine-pricing.html#7-inputs-that-change-the-graph-live"}, {"d": "05", "t": "8. Performance targets (to\nconfirm)", "u": "05-quote-engine-pricing.html#8-performance-targets-to-confirm"}, {"d": "06", "t": "1. Summary", "u": "06-request-intake-and-routing.html#1-summary"}, {"d": "06", "t": "2. Intake flow", "u": "06-request-intake-and-routing.html#2-intake-flow"}, {"d": "06", "t": "3. Admission rules", "u": "06-request-intake-and-routing.html#3-admission-rules"}, {"d": "06", "t": "3.1 Size and exposure (all\nrequests)", "u": "06-request-intake-and-routing.html#31-size-and-exposure-all-requests"}, {"d": "06", "t": "3.2 Credit (RFQ)", "u": "06-request-intake-and-routing.html#32-credit-rfq"}, {"d": "06", "t": "4. Route decision", "u": "06-request-intake-and-routing.html#4-route-decision"}, {"d": "06", "t": "5. Dealer hand-off with\nauto fallback", "u": "06-request-intake-and-routing.html#5-dealer-hand-off-with-auto-fallback"}, {"d": "06", "t": "6. Client RFQ message flow\n(FIX view)", "u": "06-request-intake-and-routing.html#6-client-rfq-message-flow-fix-view"}, {"d": "06", "t": "7. Teardown", "u": "06-request-intake-and-routing.html#7-teardown"}, {"d": "07", "t": "1. Summary", "u": "07-quote-cache-and-dispatch.html#1-summary"}, {"d": "07", "t": "2. Quote handling flow", "u": "07-quote-cache-and-dispatch.html#2-quote-handling-flow"}, {"d": "07", "t": "3. Quote keys", "u": "07-quote-cache-and-dispatch.html#3-quote-keys"}, {"d": "07", "t": "4. Quote ring cache", "u": "07-quote-cache-and-dispatch.html#4-quote-ring-cache"}, {"d": "07", "t": "5. Bulk quote dispatch", "u": "07-quote-cache-and-dispatch.html#5-bulk-quote-dispatch"}, {"d": "07", "t": "6. Outbound guards", "u": "07-quote-cache-and-dispatch.html#6-outbound-guards"}, {"d": "08", "t": "1. Summary", "u": "08-deal-engine-vetting.html#1-summary"}, {"d": "08", "t": "2. Order intake", "u": "08-deal-engine-vetting.html#2-order-intake"}, {"d": "08", "t": "3. Vetting lanes", "u": "08-deal-engine-vetting.html#3-vetting-lanes"}, {"d": "08", "t": "4. Lane processor loop", "u": "08-deal-engine-vetting.html#4-lane-processor-loop"}, {"d": "08", "t": "5. Pre-hold rules", "u": "08-deal-engine-vetting.html#5-pre-hold-rules"}, {"d": "08", "t": "6. Hold window (streaming\nonly)", "u": "08-deal-engine-vetting.html#6-hold-window-streaming-only"}, {"d": "08", "t": "7. Post-acceptance rules", "u": "08-deal-engine-vetting.html#7-post-acceptance-rules"}, {"d": "08", "t": "8. Client messages", "u": "08-deal-engine-vetting.html#8-client-messages"}, {"d": "09", "t": "1. Summary", "u": "09-dealer-intervention.html#1-summary"}, {"d": "09", "t": "2. Components", "u": "09-dealer-intervention.html#2-components"}, {"d": "09", "t": "3. Ticket lifecycle", "u": "09-dealer-intervention.html#3-ticket-lifecycle"}, {"d": "09", "t": "4. Message flows", "u": "09-dealer-intervention.html#4-message-flows"}, {"d": "09", "t": "4.1 Priced and accepted", "u": "09-dealer-intervention.html#41-priced-and-accepted"}, {"d": "09", "t": "4.2 Passed (no dealer, or\ndealer passes)", "u": "09-dealer-intervention.html#42-passed-no-dealer-or-dealer-passes"}, {"d": "09", "t": "4.3 Client cancels", "u": "09-dealer-intervention.html#43-client-cancels"}, {"d": "09", "t": "4.4 Dealer withdraws price", "u": "09-dealer-intervention.html#44-dealer-withdraws-price"}, {"d": "09", "t": "5. Core-side handling of\ndealer events", "u": "09-dealer-intervention.html#5-core-side-handling-of-dealer-events"}, {"d": "09", "t": "6. Console screens", "u": "09-dealer-intervention.html#6-console-screens"}, {"d": "09", "t": "7. Timers and rules", "u": "09-dealer-intervention.html#7-timers-and-rules"}, {"d": "10", "t": "1. Spot rate composer", "u": "10-spot-and-forward-pricing.html#1-spot-rate-composer"}, {"d": "10", "t": "2. Forward curve engine", "u": "10-spot-and-forward-pricing.html#2-forward-curve-engine"}, {"d": "10", "t": "3. Forward curve console", "u": "10-spot-and-forward-pricing.html#3-forward-curve-console"}, {"d": "11", "t": "1. Summary", "u": "11-deal-capture.html#1-summary"}, {"d": "11", "t": "2. Flow", "u": "11-deal-capture.html#2-flow"}, {"d": "11", "t": "3. Guarantees", "u": "11-deal-capture.html#3-guarantees"}, {"d": "11", "t": "4. Deal document (outline)", "u": "11-deal-capture.html#4-deal-document-outline"}, {"d": "12", "t": "1. Summary", "u": "12-reference-config.html#1-summary"}, {"d": "12", "t": "2. What it holds", "u": "12-reference-config.html#2-what-it-holds"}, {"d": "12", "t": "3. Change rules", "u": "12-reference-config.html#3-change-rules"}, {"d": "12", "t": "4. Console", "u": "12-reference-config.html#4-console"}, {"d": "13", "t": "1. Summary", "u": "13-client-gateways.html#1-summary"}, {"d": "13", "t": "2. The three gateways", "u": "13-client-gateways.html#2-the-three-gateways"}, {"d": "13", "t": "3. FIX mapping (core subset)", "u": "13-client-gateways.html#3-fix-mapping-core-subset"}, {"d": "13", "t": "4. Shared gateway kit\n(common)", "u": "13-client-gateways.html#4-shared-gateway-kit-common"}, {"d": "14", "t": "1. Threading model", "u": "14-non-functional-design.html#1-threading-model"}, {"d": "14", "t": "2. Resilience", "u": "14-non-functional-design.html#2-resilience"}, {"d": "14", "t": "3. Determinism and replay", "u": "14-non-functional-design.html#3-determinism-and-replay"}, {"d": "14", "t": "4. Observability", "u": "14-non-functional-design.html#4-observability"}, {"d": "14", "t": "5. Security and entitlements", "u": "14-non-functional-design.html#5-security-and-entitlements"}, {"d": "14", "t": "6. Testing strategy", "u": "14-non-functional-design.html#6-testing-strategy"}, {"d": "15", "t": "1. Repository layout", "u": "15-repository-layout-and-roadmap.html#1-repository-layout"}, {"d": "15", "t": "2. Dependency rules", "u": "15-repository-layout-and-roadmap.html#2-dependency-rules"}, {"d": "15", "t": "3. Roadmap", "u": "15-repository-layout-and-roadmap.html#3-roadmap"}, {"d": "15", "t": "4. Open questions", "u": "15-repository-layout-and-roadmap.html#4-open-questions"}];</script>
+<script>
+(function() {
+  var bar = document.querySelector('.progress');
+  function onScroll() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  document.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var map = {}; links.forEach(function(a) { map[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) { links.forEach(function(a) { a.classList.remove('active'); });
+          var a = map[e.target.id]; if (a) a.classList.add('active'); }
+      });
+    }, { rootMargin: '0px 0px -75% 0px' });
+    Object.keys(map).forEach(function(id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+  }
+  document.querySelectorAll('figure.diagram.stack').forEach(function(f) {
+    f.addEventListener('click', function() { f.classList.toggle('zoom'); document.body.classList.toggle('zooming', f.classList.contains('zoom')); });
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') document.querySelectorAll('figure.zoom').forEach(function(f) { f.classList.remove('zoom'); document.body.classList.remove('zooming'); });
+  });
+  var q = document.getElementById('q'), res = document.getElementById('results');
+  var IDX = window.__SEARCH_INDEX || [];
+  if (q) q.addEventListener('input', function() {
+    var v = q.value.trim().toLowerCase(); res.innerHTML = '';
+    if (v.length < 2) return;
+    IDX.filter(function(e) { return e.t.toLowerCase().indexOf(v) >= 0; }).slice(0, 12).forEach(function(e) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = e.u; a.innerHTML = '<span class="r-doc"></span><span class="r-t"></span>';
+      a.firstChild.textContent = e.d; a.lastChild.textContent = e.t; li.appendChild(a); res.appendChild(li);
+    });
+  });
+})();
+</script>
+
+
+</body></html>

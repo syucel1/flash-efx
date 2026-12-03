@@ -1,9 +1,8 @@
----
-title: "12 · Reference Config Service, Client Library and Console"
-subtitle: "reference-config-service · common/refdata-client · reference-config-console"
----
+# 12 · Reference Config Service, Client Library and Console
 
-# 1. Summary
+> reference-config-service · common/refdata-client · reference-config-console
+
+## 1. Summary
 
 All static and slow-moving configuration lives behind one service. It owns the database; nobody else reads it. Every other component embeds the **refdata client**, which loads a snapshot at start-up and then applies deltas live.
 
@@ -18,9 +17,17 @@ flowchart LR
   RC --> C2["spot-rate-composer"]
   RC --> C3["dealer-intervention-service"]
   RC --> C4["gateways"]
+  classDef gateway fill:#fff4e0,stroke:#d97706,color:#78350f
+  classDef human fill:#e6fbf7,stroke:#0d9488,color:#134e4a
+  classDef pricing fill:#e8f1fe,stroke:#2563eb,color:#1e3a8a
+  classDef ref fill:#f1ecfe,stroke:#7c3aed,color:#4c1d95
+  class C4 gateway
+  class C3 human
+  class C2 pricing
+  class UI,API,DB,PUBS,RC,C1 ref
 ```
 
-# 2. What it holds
+## 2. What it holds
 
 | Domain | Examples |
 |---|---|
@@ -36,14 +43,14 @@ flowchart LR
 | Trading switches | Engine / channel / pair: AUTO, MANUAL, OFF. |
 | Circuit breakers | Outbound message rate, open quotes, net amount rate, price-vs-mid. |
 
-# 3. Change rules
+## 3. Change rules
 
 * Every change is a versioned command with author and reason; nothing is overwritten.
 * Risky changes (limits, switches to AUTO, spread scale) can require a second approver.
 * Deltas carry the new version; clients apply them in order and can refuse a gap (then reload the snapshot).
 * Changes take effect at the next batch boundary in the pricing loop.
 
-# 4. Console
+## 4. Console
 
 | Area | Screens |
 |---|---|

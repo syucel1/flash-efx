@@ -1,13 +1,12 @@
----
-title: "04 · Conduit — Messaging Abstraction"
-subtitle: "turing-efx design phase"
----
+# 04 · Conduit — Messaging Abstraction
 
-# 1. Goal
+> turing-efx design phase
+
+## 1. Goal
 
 Components never import a transport library. They use **conduit**, a small set of interfaces in `common/conduit`. Phase 1 binds conduit to **Chronicle Queue** and **Chronicle Map**; phase 2 adds **Aeron**. Moving a flow from one transport to another is a configuration change.
 
-# 2. Three communication shapes
+## 2. Three communication shapes
 
 Every interaction in the platform is one of three shapes. Conduit exposes one interface per shape.
 
@@ -20,25 +19,45 @@ Every interaction in the platform is one of three shapes. Conduit exposes one in
 ```mermaid
 classDiagram
   class Conduit {
-    +stream(ChannelSpec~T~) StreamChannel~T~
-    +state(StateSpec~K,V~) StateChannel~K,V~
-    +requestReply(RpcSpec~Q,R~) RpcChannel~Q,R~
+    +stream(spec) StreamChannel
+    +state(spec) StateChannel
+    +requestReply(spec) RpcChannel
   }
-  class StreamPublisher~T~ { +offer(Encoder~T~) long }
-  class StreamSubscriber~T~ { +poll(Handler~T~, limit) int; +seekTo(position) }
-  class StateWriter~K,V~ { +put(K, Encoder~V~); +remove(K) }
-  class StateReader~K,V~ { +get(K, Decoder~V~) boolean; +onChange(Listener) }
-  class TransportBinding { <<interface>> +openStream(); +openState(); +openRpc() }
+  class StreamPublisher {
+    +offer(encoder) long
+  }
+  class StreamSubscriber {
+    +poll(handler, limit) int
+    +seekTo(position)
+  }
+  class StateWriter {
+    +put(key, encoder)
+    +remove(key)
+  }
+  class StateReader {
+    +get(key, decoder) boolean
+    +onChange(listener)
+  }
+  class TransportBinding {
+    <<interface>>
+    +openStream()
+    +openState()
+    +openRpc()
+  }
   class ChronicleQueueBinding
   class ChronicleMapBinding
   class AeronBinding
   Conduit --> TransportBinding
+  Conduit ..> StreamPublisher
+  Conduit ..> StreamSubscriber
+  Conduit ..> StateWriter
+  Conduit ..> StateReader
   TransportBinding <|.. ChronicleQueueBinding
   TransportBinding <|.. ChronicleMapBinding
   TransportBinding <|.. AeronBinding
 ```
 
-# 3. Rules the API enforces
+## 3. Rules the API enforces
 
 1. **No allocation on the hot path.** Publishers take an encoder callback that writes into the transport's buffer; subscribers get a flyweight decoder over the buffer.
 2. **Poll, don't push.** Subscribers are polled from the owning event loop (duty cycle), so threading stays in the component's hands.
@@ -46,7 +65,7 @@ classDiagram
 4. **Every message has a header**: schema id, version, source node, sequence, source timestamp (nanos), correlation id.
 5. **Positions are durable.** Subscribers checkpoint their position so a restart resumes exactly where it stopped (streams) or rebuilds from the map (state).
 
-# 4. Channel catalogue
+## 4. Channel catalogue
 
 Channels are declared in configuration (`conduit-channels.yaml`), not in code. The table is the phase-1 plan.
 
@@ -70,7 +89,7 @@ Channels are declared in configuration (`conduit-channels.yaml`), not in code. T
 | `ops.audit` | stream | all → audit store | Queue |
 | `ops.health` | state | all → monitoring | Map |
 
-# 5. Why these transports
+## 5. Why these transports
 
 | Need | Phase 1 (Chronicle) | Phase 2 (Aeron) |
 |---|---|---|
@@ -81,7 +100,7 @@ Channels are declared in configuration (`conduit-channels.yaml`), not in code. T
 
 Phase 2 is not a rewrite: the binding is swapped per channel. A channel can even be bound to both (dual-write) during migration, with a comparator checking they agree.
 
-# 6. Module layout
+## 6. Module layout
 
 ```
 common/conduit/

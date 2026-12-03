@@ -1,9 +1,8 @@
----
-title: "15 · Repository Layout, Roadmap and Open Questions"
-subtitle: "turing-efx design phase"
----
+# 15 · Repository Layout, Roadmap and Open Questions
 
-# 1. Repository layout
+> turing-efx design phase
+
+## 1. Repository layout
 
 ```
 turing-efx/
@@ -33,7 +32,7 @@ turing-efx/
     └── design/                  this design set: src (markdown), html, pdf, diagrams
 ```
 
-# 2. Dependency rules
+## 2. Dependency rules
 
 ```mermaid
 flowchart TB
@@ -41,13 +40,23 @@ flowchart TB
   UIS["consoles (UI back ends)"] --> COMMON
   MMC["market-making-core"] -.->|"never depends on"| OTHERS["other services' code"]
   COMMON --> T["transport libraries<br/>(only inside conduit bindings)"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef ext fill:#f8fafc,stroke:#94a3b8,color:#334155
+  classDef gateway fill:#fff4e0,stroke:#d97706,color:#78350f
+  classDef human fill:#e6fbf7,stroke:#0d9488,color:#134e4a
+  classDef msg fill:#eef0ff,stroke:#4f46e5,color:#312e81
+  class MMC,OTHERS core
+  class T ext
+  class APPS gateway
+  class UIS human
+  class COMMON msg
 ```
 
 1. Components depend on `common/*` only — never on each other's code. They talk through conduit channels.
 2. Only `common/conduit/conduit-chronicle` and `conduit-aeron` import transport libraries.
 3. Message schemas live in `common/domain` + `common/codec` and are versioned; breaking changes need a new schema version.
 
-# 3. Roadmap
+## 3. Roadmap
 
 | Phase | Scope | Exit criteria |
 |---|---|---|
@@ -60,7 +69,7 @@ flowchart TB
 | 6 · Config & distribution | reference-config-service + console, client-portal-gateway, venue-api-gateway. | Onboard a client and channel end to end from the console. |
 | 7 · Aeron | `conduit-aeron`, dual-write migration, cut-over per channel. | Same tests pass on Aeron; latency at or better than phase 1. |
 
-# 4. Open questions
+## 4. Open questions
 
 | Id | Question | Needed by |
 |---|---|---|

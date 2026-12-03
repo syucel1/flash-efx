@@ -1,9 +1,8 @@
----
-title: "10 · Spot Rate Composer, Forward Curve Engine and Console"
-subtitle: "spot-rate-composer · forward-curve-engine · forward-curve-console"
----
+# 10 · Spot Rate Composer, Forward Curve Engine and Console
 
-# 1. Spot rate composer
+> spot-rate-composer · forward-curve-engine · forward-curve-console
+
+## 1. Spot rate composer
 
 The spot rate composer is the **entry point** of turing-efx. Everything before it (aggregation, quant models, cross-rate construction) lives in the quant repository.
 
@@ -16,6 +15,10 @@ flowchart LR
   SG --> OUT["publish spot ladder<br/>stream + latest-value state"]
   HB["source heartbeats"] --> LV["LivenessMonitor"]
   LV --> OUT
+  classDef ext fill:#f8fafc,stroke:#94a3b8,color:#334155
+  classDef pricing fill:#e8f1fe,stroke:#2563eb,color:#1e3a8a
+  class CL,SK ext
+  class IN,SKA,DC,DCA,SG,OUT,HB,LV pricing
 ```
 
 | Part | Responsibility |
@@ -28,7 +31,7 @@ flowchart LR
 
 Desk controls are exposed through a control API on conduit state. Which screen hosts the spot controls is open question Q-10-1.
 
-# 2. Forward curve engine
+## 2. Forward curve engine
 
 ```mermaid
 flowchart LR
@@ -41,6 +44,10 @@ flowchart LR
   INT --> TN["TurnAdjuster<br/>month / quarter / year-end turns"]
   TN --> SPR["TenorSpreader<br/>bid/ask points per tenor"]
   SPR --> PUB["publish forward points<br/>(pair + tenor → points)"]
+  classDef ext fill:#f8fafc,stroke:#94a3b8,color:#334155
+  classDef pricing fill:#e8f1fe,stroke:#2563eb,color:#1e3a8a
+  class BF,BI ext
+  class DS,DSI,FC,OV,MRG,INT,TN,SPR,PUB pricing
 ```
 
 | Part | Responsibility |
@@ -53,7 +60,7 @@ flowchart LR
 | **TenorSpreader** | Turns mid points into bid/ask points with the tenor spread schedule. |
 | **Publication** | Latest-value state keyed by pair and tenor, plus a stream for audit. Read by the quote engine's ForwardComposer and the deal engine. |
 
-# 3. Forward curve console
+## 3. Forward curve console
 
 | Screen | What the forward desk does there |
 |---|---|

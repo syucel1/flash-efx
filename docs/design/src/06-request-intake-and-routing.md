@@ -1,13 +1,12 @@
----
-title: "06 · Quote Request Intake and Routing"
-subtitle: "market-making-core/quote-engine"
----
+# 06 · Quote Request Intake and Routing
 
-# 1. Summary
+> market-making-core/quote-engine
+
+## 1. Summary
 
 Every client quote request — RFQ or stream, spot, outright or swap — goes through the same intake path. Intake validates and enriches it, checks the pricing switches, applies admission rules, and then **routes** it either to **auto pricing** (a ladder subscription) or to **dealer intervention** (a ticket). Unsubscribes and cancels take the reverse path.
 
-# 2. Intake flow
+## 2. Intake flow
 
 ```mermaid
 flowchart TB
@@ -28,6 +27,14 @@ flowchart TB
   RD -- auto --> AQ
   RD -- dealer --> DI["DealerHandoff"]
   AQ --> LSR["LadderSubscriptionRouter<br/>(document 05)"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef gateway fill:#fff4e0,stroke:#d97706,color:#78350f
+  classDef human fill:#e6fbf7,stroke:#0d9488,color:#134e4a
+  classDef warn fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class RI,SUB,TD,VET,SW,TO,K,RA,SA,RD,AQ,LSR core
+  class GW gateway
+  class RW,DI human
+  class REJ warn
 ```
 
 | Step | Checks / actions |
@@ -42,9 +49,9 @@ flowchart TB
 | **AutoQuoteSession** | Adds the request to the ledger as auto, starts the ladder subscription for its amount. |
 | **DealerHandoff** | Starts dealer intervention (section 5). |
 
-# 3. Admission rules
+## 3. Admission rules
 
-## 3.1 Size and exposure (all requests)
+### 3.1 Size and exposure (all requests)
 
 | Product | Max deal size (USD equivalent) | Exposure profile check |
 |---|---|---|
@@ -54,14 +61,14 @@ flowchart TB
 
 For RFQs a breach does not reject: it routes the request to a dealer. For streams a breach rejects.
 
-## 3.2 Credit (RFQ)
+### 3.2 Credit (RFQ)
 
 | Product | Credit reserved against |
 |---|---|
 | Spot / outright | Buy of the base amount |
 | Swap | Buy of the near-leg base amount **and** sell of the far-leg base amount |
 
-# 4. Route decision
+## 4. Route decision
 
 An RFQ goes to a **dealer** if any of these is true; otherwise it is **auto**:
 
@@ -74,7 +81,7 @@ An RFQ goes to a **dealer** if any of these is true; otherwise it is **auto**:
 
 A per-pair **auto-only threshold** decides what happens to small requests when the pair is in MANUAL: below the threshold the request is still auto-priced; otherwise it is handed to dealers (rules to be confirmed with the desk, open question Q-06-1).
 
-# 5. Dealer hand-off with auto fallback
+## 5. Dealer hand-off with auto fallback
 
 The desk wants a client to get a price fast even when the request is routed to a dealer. So a dealer-routed RFQ **first tries auto**, and goes to a dealer only if auto cannot produce a tradable price within a short **hand-off window** (default 2 s).
 
@@ -93,13 +100,19 @@ flowchart TB
   SW --> MB["TicketBuilder<br/>(pre-fills ticket from<br/>current ladder)"]
   MB --> RO["DeskRoster lookup<br/>(pair, product, region)"]
   RO --> PUB["publish ticket on<br/>intervention.ticket"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef human fill:#e6fbf7,stroke:#0d9488,color:#134e4a
+  classDef warn fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class A,T,L,Q,TH,IP core
+  class S,MB,RO,PUB human
+  class U,SW warn
 ```
 
 * **Stop auto silently** means the auto subscription is removed without sending a cancel to the client; the client simply waits for the dealer price.
 * The ticket is stored in the **ticket registry** in the quote engine so dealer events can be matched back to the request.
 * Document 09 covers what happens after the ticket is published.
 
-# 6. Client RFQ message flow (FIX view)
+## 6. Client RFQ message flow (FIX view)
 
 ```mermaid
 sequenceDiagram
@@ -136,7 +149,7 @@ sequenceDiagram
 
 The RFQ watch shows every live request with its state; when a request ends it moves from the in-flight view to the deal blotter.
 
-# 7. Teardown
+## 7. Teardown
 
 | Trigger | Action |
 |---|---|

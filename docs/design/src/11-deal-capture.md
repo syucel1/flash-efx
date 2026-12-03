@@ -1,13 +1,12 @@
----
-title: "11 · Deal Capture Service"
-subtitle: "deal-capture-service"
----
+# 11 · Deal Capture Service
 
-# 1. Summary
+> deal-capture-service
+
+## 1. Summary
 
 `deal-capture-service` receives every accepted deal from the deal engine, makes it durable, enriches it, builds the **deal document**, and hands it to settlement through a durable queue. It also publishes the **deal stream** that the hedging repository and the UIs subscribe to. Settlement itself is out of scope.
 
-# 2. Flow
+## 2. Flow
 
 ```mermaid
 flowchart LR
@@ -19,9 +18,15 @@ flowchart LR
   VAL --> HO["settlement hand-off queue<br/>(durable, retained)"]
   EN --> DS["deal stream<br/>(hedging repo, UIs)"]
   VAL -- invalid --> EX["Exception queue + alert"]
+  classDef ext fill:#f8fafc,stroke:#94a3b8,color:#334155
+  classDef post fill:#e9fbef,stroke:#16a34a,color:#14532d
+  classDef warn fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class DS ext
+  class DE,IN,J,EN,DOC,VAL,HO post
+  class EX warn
 ```
 
-# 3. Guarantees
+## 3. Guarantees
 
 | Guarantee | How |
 |---|---|
@@ -31,7 +36,7 @@ flowchart LR
 | Replayable | Hand-off queue retains N days; settlement can rewind to a position. |
 | Amendments | Out of scope for phase 1; deals are immutable. Corrections are new documents with a reference. |
 
-# 4. Deal document (outline)
+## 4. Deal document (outline)
 
 | Section | Fields |
 |---|---|

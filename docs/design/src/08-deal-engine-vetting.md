@@ -1,13 +1,14 @@
----
-title: "08 · Deal Engine — Order Intake and Vetting Pipeline"
-subtitle: "market-making-core/deal-engine"
----
+# 08 · Deal Engine — Order Intake and Vetting Pipeline
 
-# 1. Summary
+> market-making-core/deal-engine
+
+## 1. Summary
 
 The deal engine receives client orders, finds the quote they trade on, and runs a **vetting pipeline** on one of several single-threaded **vetting lanes**. Streaming orders may wait in a **hold window** before post-hold rules run; RFQ orders do not. Accepted deals go to `deal-capture-service`; rejects release credit and tell the client why.
 
-# 2. Order intake
+![Deal path through the deal engine](../diagrams/deal-path-light.svg)
+
+## 2. Order intake
 
 ```mermaid
 flowchart TB
@@ -21,12 +22,18 @@ flowchart TB
   POP --> VAL["NewOrderValidator"]
   OI --> PN["Send PENDING_NEW"]
   VAL --> VF["VettingFacade"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef gateway fill:#fff4e0,stroke:#d97706,color:#78350f
+  classDef warn fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class OI,T,Q1,Q2,Q3,POP,VAL,VF core
+  class GW,CV gateway
+  class PN warn
 ```
 
 * All price components of the execution report come from the **tradable** prices in the cached quote. If the cached quote was indicative, prices are set to an invalid marker and the order will be rejected by the pipeline.
 * **PENDING_NEW** goes to the client as soon as the order is taken.
 
-# 3. Vetting lanes
+## 3. Vetting lanes
 
 ```mermaid
 flowchart TB
@@ -38,13 +45,15 @@ flowchart TB
   DSP --> L4(("lane 3"))
   L1 & L2 & L3 & L4 --> P["LaneProcessor<br/>(one thread per lane)"]
   P --> RS["Rule sets:<br/>RFQ auto · RFQ dealer ·<br/>streaming · streaming market"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  class VF,DSP,AFF,L1,L2,L3,L4,P,RS core
 ```
 
 * **Lane choice.** If the account already has a deal in flight, use its lane (keeps a client's deals in order). Otherwise use the lane with the most free capacity.
 * **Lane thread.** Publishes are followed by waking the lane thread. Each lane processor owns its ring buffer and its in-flight deals; no locks.
 * Default 4 lanes; configurable.
 
-# 4. Lane processor loop
+## 4. Lane processor loop
 
 ```mermaid
 flowchart TB
@@ -62,9 +71,15 @@ flowchart TB
   N --> EC["check external events<br/>(dealer confirm / cancel)"]
   EC --> ER["run external-event rules"] --> CB["dealer callback"] --> POSTB
   POST & POSTA & POSTB --> FIN["finish"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef human fill:#e6fbf7,stroke:#0d9488,color:#134e4a
+  classDef warn fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class N,A,PRE,S,HOLD,AU,POSTA,HC,PH,POSTB,ER,FIN core
+  class EXT,EC,CB human
+  class R,POST warn
 ```
 
-# 5. Pre-hold rules
+## 5. Pre-hold rules
 
 Run in this order. Each returns PASS, FAIL (with reason) or CONTINUE.
 
@@ -84,14 +99,14 @@ Run in this order. Each returns PASS, FAIL (with reason) or CONTINUE.
 | 12 | **QuoteExpiryRule** | Rejects if the hit quote has expired. Then expires all quotes for the request so nobody can trade on them again. |
 | 13 | **ResultRule** | Auto RFQ: returns ACCEPT and goes straight to post-acceptance (no hold window). Streaming: returns CONTINUE into the hold window. |
 
-# 6. Hold window (streaming only)
+## 6. Hold window (streaming only)
 
 * Hold time comes from the client's acceptance profile and is disclosed to the client.
 * The lane checks registered deals on every loop; when a deal's hold time has passed, **post-hold rules** run: price check against the current ladder within the client's tolerance, then a final validity check.
 * The engine does not use the information in a pending order to change prices or trade while the deal is in the hold window.
 * Hold time and the reason for every reject are written to the audit stream.
 
-# 7. Post-acceptance rules
+## 7. Post-acceptance rules
 
 ```mermaid
 flowchart TB
@@ -109,6 +124,16 @@ flowchart TB
   R1 --> AUD
   AUD --> RC["RfqCloseRule<br/>(publish request-close)"]
   RC --> QE["quote-engine: tear down request"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef human fill:#e6fbf7,stroke:#0d9488,color:#134e4a
+  classDef msg fill:#eef0ff,stroke:#4f46e5,color:#312e81
+  classDef post fill:#e9fbef,stroke:#16a34a,color:#14532d
+  classDef warn fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class ND,AR,LIM,ACK,R2,RC,QE core
+  class COV human
+  class AUD msg
+  class SUB post
+  class RJ,R1,R3 warn
 ```
 
 | Step | Detail |
@@ -119,7 +144,7 @@ flowchart TB
 | **AuditCommit** | Writes the full vetting context to the audit stream. |
 | **RfqCloseRule** | For RFQs, publishes a request-close event; the quote engine tears the request down (document 06, section 7). |
 
-# 8. Client messages
+## 8. Client messages
 
 | Moment | Execution report status |
 |---|---|

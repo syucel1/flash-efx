@@ -1,13 +1,12 @@
----
-title: "07 · Quote Handling, Quote Ring Cache and Dispatch"
-subtitle: "market-making-core/quote-engine"
----
+# 07 · Quote Handling, Quote Ring Cache and Dispatch
 
-# 1. Summary
+> market-making-core/quote-engine
+
+## 1. Summary
 
 A client ladder becomes a **quote** in four steps: classify (RFQ or stream), stamp a **quote key**, store it in the **quote ring cache** so deals can find it, and **dispatch** it as one **bulk quote** per request through the outbound pre-trade guards to the gateway.
 
-# 2. Quote handling flow
+## 2. Quote handling flow
 
 ```mermaid
 flowchart TB
@@ -25,11 +24,15 @@ flowchart TB
   RG1 & RG2 --> RC["QuoteRingCache.add"]
   RC --> DC["DispatchContext"]
   DC --> BQ["BulkQuoteDispatcher"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef human fill:#e6fbf7,stroke:#0d9488,color:#134e4a
+  class CL,FI,RQ,SQ,POP,IND,RG1,POP2,RG2,RC,DC,BQ core
+  class OM,DH human
 ```
 
 An indicative RFQ quote is never sent to the client as a first answer; it hands the request to a dealer instead.
 
-# 3. Quote keys
+## 3. Quote keys
 
 Every quote cut from the same ladder shares the ladder part of the key; the subscription suffix tells quotes apart when one request has several subscriptions (for example a swap).
 
@@ -51,7 +54,7 @@ Q  07  00A3  K9F21Z . 1C
 
 The outbound message carries the quote key as the client-visible quote id; the request's client id and the subscription stream key travel as attributes.
 
-# 4. Quote ring cache
+## 4. Quote ring cache
 
 ```mermaid
 flowchart TB
@@ -61,6 +64,8 @@ flowchart TB
   IN --> BS["index: amount → slots<br/>(per size-ladder profile)"]
   RING --> E["QuoteEntry"]
   E --> F["client ladder ref · bid/ask available ·<br/>time-to-live · dirty flag ·<br/>previous / successor links"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  class QRC,CH,IN,RING,BS,E,F core
 ```
 
 * One **QuoteRing** per channel and instrument, created when the first quote is added.
@@ -70,7 +75,7 @@ flowchart TB
 * **expire** marks every quote for a request as expired (used when an RFQ deal is accepted or the request ends).
 * Single writer: the pricing loop. The deal engine reads through a snapshot-safe accessor (sequence check on read).
 
-# 5. Bulk quote dispatch
+## 5. Bulk quote dispatch
 
 ```mermaid
 flowchart TB
@@ -87,6 +92,12 @@ flowchart TB
   FAN --> G1["fix-client-gateway"]
   FAN --> G2["client-portal-gateway"]
   FAN --> G3["venue-api-gateway"]
+  classDef core fill:#fde9f2,stroke:#db2777,color:#831843
+  classDef gateway fill:#fff4e0,stroke:#d97706,color:#78350f
+  classDef warn fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class DCM,CTX,CK,CR,PL,OUT,PT,OC,FAN core
+  class G1,G2,G3 gateway
+  class CAN warn
 ```
 
 | Product | Quotes in one bulk quote |
@@ -95,7 +106,7 @@ flowchart TB
 | Outright | 6 (spot, points and all-in per side) |
 | Swap | up to 10 (near and far legs, points, all-in per side) |
 
-# 6. Outbound guards
+## 6. Outbound guards
 
 | Guard | Applies to | Check |
 |---|---|---|
