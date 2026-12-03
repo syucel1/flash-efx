@@ -2,7 +2,7 @@
 
 Electronic FX market making and execution for the Turing platform.
 
-> **Status: design phase.** This branch holds the design set and the repository skeleton. No implementation yet.
+> **Status: thin slice.** One EUR/USD streaming path works end to end: mock upstream, quote engine, client price cache, deal vetting, trade booker, mock settlement and reconciliation, over FIX.
 
 ## What it does
 
@@ -88,6 +88,9 @@ and dealer intervention sit beside the core; deals leave it downwards to deal ca
 | [`fix-client-gateway`](fix-client-gateway/) | Direct FIX sessions |
 | [`client-portal-gateway`](client-portal-gateway/) | Bank-owned single-dealer portal |
 | [`venue-api-gateway`](venue-api-gateway/) | Hosted venues and multi-dealer platforms through their APIs |
+| [`simulators/`](simulators/) | Mock upstream, mock settlement + reconciler, FIX test client |
+| [`devstack/`](devstack/) | Wiring of the whole stack, node launcher, end to end tests |
+| [`config/`](config/) | Reference config used until reference-config-service exists |
 
 ## Design set
 
@@ -108,6 +111,33 @@ and dealer intervention sit beside the core; deals leave it downwards to deal ca
 | 13 | [Client gateways](docs/design/site/13-client-gateways.html) | FIX, portal and venue gateways |
 | 14 | [Non-functional design](docs/design/site/14-non-functional-design.html) | Threading, failover, replay, observability, security, testing |
 | 15 | [Repository layout, roadmap and open questions](docs/design/site/15-repository-layout-and-roadmap.html) | Modules, dependency rules, phases, open questions |
+
+## Running the thin slice
+
+Requires JDK 21. The Gradle wrapper fetches everything else.
+
+```bash
+./gradlew build                                   # compile and run all tests
+./gradlew :devstack:launcher:run                  # node on Chronicle Queue, FIX acceptor on 9878
+./gradlew :simulators:fix-test-client:run         # in another terminal: subscribe EUR/USD 1m, buy, sell
+```
+
+The node prints quotes sent, deals accepted / rejected by reason, deals captured and the reconciliation
+every 10 seconds. Queues are written under `data/`, delete it for a clean start.
+`--args="--transport inmem"` runs the node without Chronicle.
+
+| Piece | Where |
+|---|---|
+| Mock upstream, random walk EURUSD ladder (1m to 25m) | `simulators/upstream-sim` |
+| Pricing loop: band graph, distribution graph, safety gate, quote keys | `market-making-core/quote-engine` |
+| Client price cache (ring of 1024 per channel and pair) | `market-making-core/quote-engine` `cache/` |
+| Vetting lanes and circuit breakers, hold window, last look check | `market-making-core/deal-engine` |
+| Trade booker, deal XML onto the durable hand-off queue | `deal-capture-service` |
+| Mock settlement and the reconciler (client fill vs booking vs settlement) | `simulators/settlement-sim` |
+| FIX 4.4 gateway (35=V/W/Y, 35=D/8) and the FIX test client | `fix-client-gateway`, `simulators/fix-test-client` |
+| Wiring and end to end tests | `devstack/wiring`, `devstack/launcher` |
+
+Reference config for the slice is `config/turing-efx.yaml` (client ACME on session ACME-FIX).
 
 ## Building the design set
 

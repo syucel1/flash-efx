@@ -14,4 +14,6 @@ include(
     "market-making-core:deal-engine",
     "deal-capture-service",
     "fix-client-gateway",
+    "devstack:wiring",
+    "devstack:launcher",
 )
