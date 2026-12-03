@@ -9,4 +9,5 @@ include(
     "common:refdata-client",
     "simulators:upstream-sim",
     "market-making-core:quote-engine",
+    "market-making-core:deal-engine",
 )
