@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Scope, Context and Repository Boundaries · turing-efx</title>
+<style>:root {
+  --bg:#0b0f15; --bg-2:#0f141c; --panel:#121924; --panel-2:#161f2c; --line:#212b3a; --line-2:#2c3849;
+  --fg:#e6edf3; --fg-2:#b6c2d1; --muted:#7f8ea3; --accent:#60a5fa; --accent-2:#f472b6;
+  --code-bg:#0d131c; --radius:12px;
+  --c-client:#94a3b8; --c-gateway:#f5a524; --c-core:#f472b6; --c-pricing:#60a5fa; --c-human:#2dd4bf;
+  --c-post:#4ade80; --c-ref:#a78bfa; --c-msg:#818cf8; --c-warn:#f87171;
+  --sans: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:76px; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:15.5px; line-height:1.7; -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+::selection { background:#5b2440; }
+
+.acc-client { --acc:var(--c-client); } .acc-gateway { --acc:var(--c-gateway); } .acc-core { --acc:var(--c-core); }
+.acc-pricing { --acc:var(--c-pricing); } .acc-human { --acc:var(--c-human); } .acc-post { --acc:var(--c-post); }
+.acc-ref { --acc:var(--c-ref); } .acc-msg { --acc:var(--c-msg); } .acc-warn { --acc:var(--c-warn); }
+
+/* progress + top bar */
+.progress { position:fixed; top:0; left:0; height:3px; width:0; z-index:60; background:linear-gradient(90deg,var(--c-pricing),var(--c-core),var(--c-gateway),var(--c-post)); }
+.topbar { position:sticky; top:0; z-index:50; height:60px; display:flex; align-items:center; gap:14px; padding:0 22px;
+  background:rgba(11,15,21,.82); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+.logo { display:flex; align-items:center; gap:10px; color:var(--fg); font-weight:650; letter-spacing:.2px; }
+.logo:hover { text-decoration:none; }
+.logo-mark { width:22px; height:22px; border-radius:6px; background:conic-gradient(from 210deg,var(--c-pricing),var(--c-core),var(--c-gateway),var(--c-post),var(--c-human),var(--c-pricing)); box-shadow:0 0 0 3px rgba(244,114,182,.14); }
+.pill { font-size:12px; color:var(--fg-2); border:1px solid var(--line-2); border-radius:999px; padding:2px 10px; background:var(--panel); }
+.spacer { flex:1; }
+.top-link { font-size:13.5px; color:var(--fg); border:1px solid var(--line-2); border-radius:8px; padding:6px 12px; background:var(--panel); }
+.top-link:hover { border-color:var(--accent); text-decoration:none; }
+.menu { display:none; background:none; border:1px solid var(--line-2); color:var(--fg); border-radius:8px; padding:4px 9px; font-size:16px; cursor:pointer; }
+
+/* layout */
+.layout { display:grid; grid-template-columns:280px minmax(0,1fr) 240px; max-width:1600px; margin:0 auto; }
+body.home .layout { grid-template-columns:280px minmax(0,1fr); }
+.sidebar { position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto; padding:20px 14px 40px; border-right:1px solid var(--line); }
+.sidebar ul { list-style:none; margin:0; padding:0; }
+.nav-group { margin:22px 10px 8px; font-size:11.5px; font-weight:650; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); }
+.nav-home, .nav-link { display:flex; gap:10px; align-items:baseline; padding:7px 10px; border-radius:8px; color:var(--fg-2); font-size:14px; line-height:1.4; border-left:2px solid transparent; }
+.nav-home { margin-top:14px; }
+.nav-link .num { flex:none; min-width:30px; font-family:var(--mono); font-size:11.5px; color:var(--acc,var(--muted)); }
+.nav-home:hover, .nav-link:hover { background:var(--panel); color:var(--fg); text-decoration:none; }
+.nav-home.current, .nav-link.current { background:var(--panel-2); color:var(--fg); border-left-color:var(--acc,var(--accent)); }
+.search input { width:100%; padding:9px 12px; border-radius:9px; border:1px solid var(--line-2); background:var(--panel); color:var(--fg); font:inherit; font-size:13.5px; outline:none; }
+.search input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(96,165,250,.15); }
+.results { margin-top:6px !important; }
+.results a { display:block; padding:6px 10px; border-radius:7px; font-size:13px; color:var(--fg-2); }
+.results a:hover { background:var(--panel); text-decoration:none; }
+.results .r-doc { font-family:var(--mono); font-size:11px; color:var(--muted); margin-right:8px; }
+
+.content { min-width:0; padding:34px 56px 80px; }
+.toc { position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto; padding:34px 18px 40px 6px; font-size:13px; }
+.toc-title { font-size:11.5px; font-weight:650; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.toc ul { list-style:none; margin:0; padding:0; border-left:1px solid var(--line); }
+.toc a { display:block; padding:4px 12px; color:var(--muted); margin-left:-1px; border-left:2px solid transparent; line-height:1.45; }
+.toc li.l3 a { padding-left:24px; font-size:12.5px; }
+.toc a:hover { color:var(--fg); text-decoration:none; }
+.toc a.active { color:var(--fg); border-left-color:var(--acc,var(--accent)); }
+
+/* typography */
+.crumb { display:flex; gap:10px; align-items:center; margin-bottom:10px; font-family:var(--mono); font-size:12px; color:var(--muted); }
+h1 { font-size:34px; line-height:1.25; margin:4px 0 14px; letter-spacing:-.4px; font-weight:700; }
+body.doc h1 { background:linear-gradient(90deg,var(--fg) 40%,var(--acc,var(--accent))); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h2 { font-size:23px; margin:46px 0 14px; letter-spacing:-.2px; font-weight:650; border-top:1px solid var(--line); padding-top:26px; }
+h3 { font-size:17.5px; margin:30px 0 10px; color:var(--fg); font-weight:620; }
+h2 + h3 { margin-top:16px; }
+p, li { color:var(--fg-2); }
+strong { color:var(--fg); font-weight:620; }
+hr { border:none; border-top:1px solid var(--line); margin:30px 0; }
+
+code { font-family:var(--mono); font-size:.86em; background:#18212e; color:#e9c46a; padding:1.5px 6px; border-radius:5px; border:1px solid #223044; }
+pre { position:relative; background:var(--code-bg); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; overflow-x:auto; line-height:1.55; box-shadow:inset 0 1px 0 rgba(255,255,255,.02); }
+pre code { background:none; border:none; padding:0; color:#d6deea; font-size:13px; }
+div.sourceCode { margin:16px 0; }
+code.sourceCode > span > a:first-child { display:none; }
+.sourceCode .kw, .sourceCode .cf { color:#c792ea; } .sourceCode .dt { color:#82aaff; } .sourceCode .st, .sourceCode .ch { color:#a5e075; }
+.sourceCode .dv, .sourceCode .fl, .sourceCode .bn { color:#f78c6c; } .sourceCode .co, .sourceCode .do { color:#6b7a90; font-style:italic; }
+.sourceCode .fu { color:#7fdbca; } .sourceCode .op { color:#89ddff; } .sourceCode .at, .sourceCode .an { color:#ffcb6b; }
+
+table { width:100%; border-collapse:separate; border-spacing:0; margin:18px 0; font-size:14px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:block; overflow-x:auto; }
+table > thead, table > tbody { display:table; width:100%; border-collapse:separate; border-spacing:0; }
+thead th { background:var(--panel-2); color:var(--fg); font-weight:620; font-size:12.5px; letter-spacing:.3px; text-transform:uppercase; }
+th, td { padding:10px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:nth-child(even) td { background:rgba(255,255,255,.015); }
+tbody tr:hover td { background:rgba(244,114,182,.05); }
+td { color:var(--fg-2); }
+
+blockquote { margin:18px 0; padding:12px 18px; border:1px solid var(--line); border-left:3px solid var(--acc,var(--accent)); border-radius:10px; background:linear-gradient(90deg,rgba(96,165,250,.07),transparent 70%); }
+blockquote p { margin:4px 0; color:var(--fg-2); }
+.crumb + h1 + blockquote { font-family:var(--mono); font-size:13px; }
+
+/* diagrams */
+figure.diagram { margin:22px 0; padding:22px; background:radial-gradient(ellipse at top,#131c29 0%,var(--bg-2) 70%); border:1px solid var(--line); border-radius:16px; text-align:center; overflow-x:auto; }
+figure.diagram svg { max-width:100%; height:auto; }
+figure.diagram.stack svg { width:100%; }
+figure.diagram figcaption { margin-top:10px; font-size:12.5px; color:var(--muted); }
+
+/* chips, pager, footer */
+.chip { display:inline-flex; align-items:center; gap:6px; padding:2px 10px; font-family:var(--sans); font-size:12px; color:var(--fg-2); border:1px solid var(--line-2); border-radius:999px; background:var(--panel); }
+.chip::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--acc,var(--accent)); box-shadow:0 0 8px var(--acc,var(--accent)); }
+.pager { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:56px; }
+.pager-card { display:flex; flex-direction:column; gap:4px; padding:16px 18px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); }
+.pager-card:hover { border-color:var(--accent); text-decoration:none; }
+.pager-card.next { text-align:right; }
+.pager-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.pager-title { color:var(--fg); font-weight:600; }
+footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+
+/* landing */
+.hero { position:relative; padding:46px 44px 38px; margin:6px 0 10px; border:1px solid var(--line); border-radius:20px; overflow:hidden;
+  background:radial-gradient(900px 300px at 0% 0%,rgba(96,165,250,.14),transparent 60%),
+             radial-gradient(700px 300px at 100% 0%,rgba(244,114,182,.16),transparent 60%),
+             radial-gradient(600px 300px at 60% 120%,rgba(245,165,36,.10),transparent 60%), var(--bg-2); }
+.eyebrow { font-family:var(--mono); font-size:12px; color:var(--c-core); letter-spacing:.6px; text-transform:uppercase; }
+.hero h1 { font-size:46px; margin:10px 0 12px; letter-spacing:-1px; background:linear-gradient(90deg,#fff,#b9c7ff 55%,#f9a8d4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lead { max-width:780px; font-size:17px; color:var(--fg-2); }
+.hero-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:26px 0 18px; }
+.hero-stats div { padding:14px 16px; border:1px solid var(--line-2); border-radius:12px; background:rgba(11,15,21,.55); }
+.hero-stats b { display:block; color:var(--fg); font-size:14.5px; font-weight:620; }
+.hero-stats span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; }
+.legend { display:flex; flex-wrap:wrap; gap:8px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; margin:16px 0 10px; }
+.card { position:relative; display:flex; flex-direction:column; gap:6px; padding:20px 20px 22px; border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; transition:transform .15s ease,border-color .15s ease; }
+.card::before { content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--acc); }
+.card::after { content:""; position:absolute; right:-40px; top:-40px; width:120px; height:120px; border-radius:50%; background:var(--acc); opacity:.07; }
+.card:hover { transform:translateY(-2px); border-color:var(--acc); text-decoration:none; }
+.card-num { font-family:var(--mono); font-size:12px; color:var(--acc); }
+.card-title { color:var(--fg); font-size:17px; font-weight:640; }
+.card-desc { color:var(--muted); font-size:13.5px; line-height:1.55; }
+
+/* responsive */
+@media (max-width:1200px) { .layout { grid-template-columns:260px minmax(0,1fr); } .toc { display:none; } }
+@media (max-width:860px) {
+  .layout, body.home .layout { grid-template-columns:minmax(0,1fr); }
+  .menu { display:inline-block; }
+  .sidebar { display:none; position:fixed; top:60px; left:0; width:290px; z-index:40; background:var(--bg); }
+  body.nav-open .sidebar { display:block; }
+  .content { padding:24px 20px 60px; }
+  .hero { padding:30px 22px; } .hero h1 { font-size:34px; } .hero-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pill { display:none; }
+}
+
+/* click to enlarge stacked diagrams */
+figure.diagram.stack { cursor:zoom-in; position:relative; }
+figure.diagram.stack::after { content:"click to enlarge"; position:absolute; top:10px; right:14px; font-size:11px; color:var(--muted); letter-spacing:.4px; }
+figure.diagram.stack.zoom { position:fixed; inset:16px; z-index:100; margin:0; overflow:auto; cursor:zoom-out; background:var(--bg-2); box-shadow:0 20px 80px rgba(0,0,0,.6); }
+figure.diagram.stack.zoom::after { content:"click or Esc to close"; position:fixed; top:26px; right:36px; }
+figure.diagram.stack.zoom svg { width:auto; max-width:none; min-width:1500px; height:auto; }
+body.zooming::before { content:""; position:fixed; inset:0; z-index:99; background:rgba(5,8,12,.75); }
+</style></head>
+<body class="doc acc-client"><div class="progress" style="width: 0%;"></div><header class="topbar"><button class="menu" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button><a class="logo" href="index.html"><span class="logo-mark"></span>turing-efx</a><span class="pill">Design phase · Draft v0.1</span><span class="spacer"></span><a class="top-link" href="../pdf/turing-efx-design.pdf">Download PDF</a></header>
+<div class="layout"><nav class="sidebar" aria-label="Documentation"><div class="search"><input id="q" type="search" placeholder="Search headings..." autocomplete="off"><ul id="results" class="results"></ul></div><a class="nav-home" href="index.html">Home</a><div class="nav-group">Foundations</div><ul><li><a class="nav-link current acc-client" href="01-scope-and-context.html"><span class="num">01</span><span>Scope, Context and Repository Boundaries</span></a></li><li><a class="nav-link acc-core" href="02-architecture-overview.html"><span class="num">02</span><span>Architecture Overview</span></a></li><li><a class="nav-link acc-msg" href="03-domain-vocabulary.html"><span class="num">03</span><span>Domain Vocabulary and Shared Model</span></a></li><li><a class="nav-link acc-msg" href="04-conduit-messaging.html"><span class="num">04</span><span>Conduit — Messaging Abstraction</span></a></li></ul><div class="nav-group">Market-making core</div><ul><li><a class="nav-link acc-core" href="05-quote-engine-pricing.html"><span class="num">05</span><span>Quote Engine — Pricing Pipeline</span></a></li><li><a class="nav-link acc-core" href="06-request-intake-and-routing.html"><span class="num">06</span><span>Quote Request Intake and Routing</span></a></li><li><a class="nav-link acc-core" href="07-quote-cache-and-dispatch.html"><span class="num">07</span><span>Quote Handling, Quote Ring Cache and Dispatch</span></a></li><li><a class="nav-link acc-core" href="08-deal-engine-vetting.html"><span class="num">08</span><span>Deal Engine — Order Intake and Vetting Pipeline</span></a></li></ul><div class="nav-group">Around the core</div><ul><li><a class="nav-link acc-human" href="09-dealer-intervention.html"><span class="num">09</span><span>Dealer Intervention — Service and Console</span></a></li><li><a class="nav-link acc-pricing" href="10-spot-and-forward-pricing.html"><span class="num">10</span><span>Spot Rate Composer, Forward Curve Engine and Console</span></a></li><li><a class="nav-link acc-post" href="11-deal-capture.html"><span class="num">11</span><span>Deal Capture Service</span></a></li><li><a class="nav-link acc-ref" href="12-reference-config.html"><span class="num">12</span><span>Reference Config Service, Client Library and Console</span></a></li><li><a class="nav-link acc-gateway" href="13-client-gateways.html"><span class="num">13</span><span>Client Gateways</span></a></li></ul><div class="nav-group">Running it</div><ul><li><a class="nav-link acc-warn" href="14-non-functional-design.html"><span class="num">14</span><span>Non-functional Design</span></a></li><li><a class="nav-link acc-client" href="15-repository-layout-and-roadmap.html"><span class="num">15</span><span>Repository Layout, Roadmap and Open Questions</span></a></li></ul><div class="nav-group">Downloads</div><ul><li><a class="nav-link" href="../pdf/turing-efx-design.pdf"><span class="num">PDF</span><span>Full design set</span></a></li></ul></nav><main class="content"><div class="crumb"><span class="chip acc-client">Foundations</span><span>01</span></div><h1 id="01--scope-context-and-repository-boundaries">01 · Scope, Context
+and Repository Boundaries</h1>
+<blockquote>
+<p>turing-efx design phase</p>
+</blockquote>
+<h2 id="1-purpose">1. Purpose</h2>
+<p>turing-efx is an electronic FX market-making and execution platform.
+It takes a composed spot price ladder and a forward curve, shapes them
+into client-specific price ladders, publishes them to clients over three
+distribution routes, accepts client deals against those prices, lets
+desk dealers step in on requests that need a human, and captures every
+accepted deal for downstream processing.</p>
+<p>This document fixes <strong>what this repository builds</strong>,
+<strong>what it consumes from other repositories</strong>, and
+<strong>what it hands over</strong> to them. Everything else in the
+design set hangs off these boundaries.</p>
+<h2 id="2-the-platform-in-one-picture">2. The platform in one
+picture</h2>
+<figure class="diagram stack"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1301 612.5" width="1301" height="612.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a-stream" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a78bfa"></path></marker>
+<marker id="a-price" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#60a5fa"></path></marker>
+<marker id="a-deal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4ade80"></path></marker>
+<marker id="a-client" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f5a524"></path></marker>
+<marker id="a-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"></path></marker>
+<marker id="a-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"></path></marker>
+<marker id="a-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2dd4bf"></path></marker>
+<marker id="a-ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"></path></marker>
+</defs>
+<rect x="24" y="16" width="1253" height="90.0" rx="14" fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="6 5"></rect>
+<text x="40" y="40" font-size="13.5" font-weight="650" fill="#9fb0c4">turing-efx-quant<tspan font-weight="400" font-size="11.5" dx="8">quant team</tspan></text>
+<rect x="24" y="164.0" width="1253" height="121.0" rx="14" fill="#1a1220" stroke="#f472b6" stroke-width="1.8"></rect>
+<text x="40" y="188.0" font-size="13.5" font-weight="650" fill="#f9a8d4">turing-efx<tspan font-weight="400" font-size="11.5" dx="8">this repository · core e-trading team</tspan></text>
+<rect x="24" y="343.0" width="1253" height="90.0" rx="14" fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="6 5"></rect>
+<text x="40" y="367.0" font-size="13.5" font-weight="650" fill="#9fb0c4">turing-efx-hedging<tspan font-weight="400" font-size="11.5" dx="8">hedging team</tspan></text>
+<rect x="24" y="491.0" width="1253" height="105.5" rx="14" fill="#111823" stroke="#2a3646" stroke-width="1.2" stroke-dasharray="6 5"></rect>
+<text x="40" y="515.0" font-size="13.5" font-weight="650" fill="#9fb0c4">Settlement &amp; back office<tspan font-weight="400" font-size="11.5" dx="8">operations technology</tspan></text>
+<path d="M658.9 84.0 C658.9 142.0 122.2 142.0 122.2 200.0" fill="none" stroke="#60a5fa" stroke-width="1.7" marker-end="url(#a-price)"></path>
+<path d="M439.5 381.0 C439.5 323.0 196.7 323.0 196.7 265.0" fill="none" stroke="#60a5fa" stroke-width="1.7" marker-end="url(#a-price)"></path>
+<path d="M891.1 263.0 C891.1 321.0 856.5 321.0 856.5 379.0" fill="none" stroke="#4ade80" stroke-width="1.7" marker-end="url(#a-deal)"></path>
+<path d="M927.5 263.0 V314.0 H1289.0 V470.0 H650.5 V527.0" fill="none" stroke="#4ade80" stroke-width="1.7" marker-end="url(#a-deal)"></path>
+<rect x="257.9" y="54.0" width="244.0" height="30.0" rx="10" fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5 4"></rect>
+<text x="379.9" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#cbd5e1">Aggregation &amp; market data</text>
+<rect x="557.9" y="54.0" width="202.0" height="30.0" rx="10" fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5 4"></rect>
+<text x="658.9" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#cbd5e1">Quant pricing models</text>
+<rect x="815.9" y="54.0" width="227.2" height="30.0" rx="10" fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5 4"></rect>
+<text x="929.5" y="74.0" text-anchor="middle" font-size="14" font-weight="650" fill="#cbd5e1">Cross-rate construction</text>
+<rect x="47.6" y="202.0" width="223.8" height="61.0" rx="10" fill="#122c4d" stroke="#60a5fa" stroke-width="1.7"></rect>
+<text x="159.5" y="222.0" text-anchor="middle" font-size="14" font-weight="650" fill="#dbeafe">Pricing inputs</text>
+<text x="159.5" y="239.0" text-anchor="middle" font-size="11.5" fill="#a9c5ec">spot-rate-composer</text>
+<text x="159.5" y="254.5" text-anchor="middle" font-size="11.5" fill="#a9c5ec">forward-curve-engine + console</text>
+<rect x="327.3" y="202.0" width="185.2" height="61.0" rx="10" fill="#46192d" stroke="#f472b6" stroke-width="1.7"></rect>
+<text x="419.9" y="222.0" text-anchor="middle" font-size="14" font-weight="650" fill="#fce7f3">market-making-core</text>
+<text x="419.9" y="239.0" text-anchor="middle" font-size="11.5" fill="#e3a9c6">quote-engine</text>
+<text x="419.9" y="254.5" text-anchor="middle" font-size="11.5" fill="#e3a9c6">deal-engine</text>
+<rect x="568.5" y="202.0" width="193.6" height="61.0" rx="10" fill="#0e3a35" stroke="#2dd4bf" stroke-width="1.7"></rect>
+<text x="665.3" y="229.8" text-anchor="middle" font-size="14" font-weight="650" fill="#ccfbf1">Dealer intervention</text>
+<text x="665.3" y="246.8" text-anchor="middle" font-size="11.5" fill="#94d9cc">service + console</text>
+<rect x="818.1" y="202.0" width="218.8" height="61.0" rx="10" fill="#12361f" stroke="#4ade80" stroke-width="1.7"></rect>
+<text x="927.5" y="222.0" text-anchor="middle" font-size="14" font-weight="650" fill="#dcfce7">Post-trade &amp; reference</text>
+<text x="927.5" y="239.0" text-anchor="middle" font-size="11.5" fill="#9fd8b0">deal-capture-service</text>
+<text x="927.5" y="254.5" text-anchor="middle" font-size="11.5" fill="#9fd8b0">reference-config + console</text>
+<rect x="1092.9" y="202.0" width="160.5" height="61.0" rx="10" fill="#3a2a10" stroke="#f5a524" stroke-width="1.7"></rect>
+<text x="1173.2" y="222.0" text-anchor="middle" font-size="14" font-weight="650" fill="#ffe4b5">Distribution</text>
+<text x="1173.2" y="239.0" text-anchor="middle" font-size="11.5" fill="#d9b98a">fix · portal · venue</text>
+<text x="1173.2" y="254.5" text-anchor="middle" font-size="11.5" fill="#d9b98a">gateways</text>
+<rect x="364.5" y="381.0" width="150.0" height="30.0" rx="10" fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5 4"></rect>
+<text x="439.5" y="401.0" text-anchor="middle" font-size="14" font-weight="650" fill="#cbd5e1">Auto-hedger</text>
+<rect x="570.5" y="381.0" width="150.0" height="30.0" rx="10" fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5 4"></rect>
+<text x="645.5" y="401.0" text-anchor="middle" font-size="14" font-weight="650" fill="#cbd5e1">Hedge model</text>
+<rect x="776.5" y="381.0" width="160.0" height="30.0" rx="10" fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5 4"></rect>
+<text x="856.5" y="401.0" text-anchor="middle" font-size="14" font-weight="650" fill="#cbd5e1">Exposure server</text>
+<rect x="557.9" y="529.0" width="185.2" height="45.5" rx="10" fill="#151b24" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5 4"></rect>
+<text x="650.5" y="549.0" text-anchor="middle" font-size="14" font-weight="650" fill="#cbd5e1">Settlement systems</text>
+<text x="650.5" y="566.0" text-anchor="middle" font-size="11.5" fill="#8794a7">consume deal documents</text>
+<text x="398.5" y="146.0" font-size="11" fill="#b6c2d1" text-anchor="start" stroke="#0f141c" stroke-width="4" paint-order="stroke">core ladder</text>
+<text x="326.1" y="327.0" font-size="11" fill="#b6c2d1" text-anchor="start" stroke="#0f141c" stroke-width="4" paint-order="stroke">skew signals</text>
+<text x="881.8" y="325.0" font-size="11" fill="#b6c2d1" text-anchor="start" stroke="#0f141c" stroke-width="4" paint-order="stroke">deal stream</text>
+<text x="1276.0" y="392.0" font-size="11" fill="#b6c2d1" text-anchor="middle" transform="rotate(-90 1276.0 392.0)" stroke="#0f141c" stroke-width="4" paint-order="stroke">deal documents</text>
+</svg><figcaption>Repository boundaries</figcaption></figure>
+<p>turing-efx sits between the quant repository (which supplies the core
+ladder) and the hedging repository (which supplies skew signals and
+consumes the deal stream). Settlement consumes deal documents. Nothing
+else crosses the boundary.</p>
+<h2 id="3-in-scope">3. In scope</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Component (directory)</th>
+<th>Responsibility in one line</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Core</td>
+<td><code>market-making-core/quote-engine</code></td>
+<td>Turns spot ladder + forward points into client price ladders,
+publishes quotes.</td>
+</tr>
+<tr class="even">
+<td>Core</td>
+<td><code>market-making-core/deal-engine</code></td>
+<td>Receives client orders against quotes, vets them (incl. hold
+window), accepts or rejects.</td>
+</tr>
+<tr class="odd">
+<td>Pricing input</td>
+<td><code>spot-rate-composer</code></td>
+<td>Entry point of the platform: composes the spot ladder from the
+upstream core ladder, desk controls and hedge skews.</td>
+</tr>
+<tr class="even">
+<td>Pricing input</td>
+<td><code>forward-curve-engine</code></td>
+<td>Builds forward points per pair and tenor from broker curves and desk
+inputs.</td>
+</tr>
+<tr class="odd">
+<td>UI</td>
+<td><code>forward-curve-console</code></td>
+<td>Forward desk screen: overrides, skews, broken dates, turns,
+emergency pull.</td>
+</tr>
+<tr class="even">
+<td>Intervention</td>
+<td><code>dealer-intervention-service</code></td>
+<td>Routes requests that need a human to the right dealers, relays their
+prices and decisions.</td>
+</tr>
+<tr class="odd">
+<td>UI</td>
+<td><code>dealer-intervention-console</code></td>
+<td>Dealer screen to claim, price, pass, withdraw and confirm tickets;
+live RFQ watch.</td>
+</tr>
+<tr class="even">
+<td>Post-trade</td>
+<td><code>deal-capture-service</code></td>
+<td>Persists accepted deals, builds the deal document, hands it to
+settlement.</td>
+</tr>
+<tr class="odd">
+<td>Reference</td>
+<td><code>reference-config-service</code> + client library</td>
+<td>Clients, accounts, channels, profiles, limits, thresholds, trading
+switches.</td>
+</tr>
+<tr class="even">
+<td>UI</td>
+<td><code>reference-config-console</code></td>
+<td>Onboarding and configuration screens, trading switches,
+circuit-breaker settings.</td>
+</tr>
+<tr class="odd">
+<td>Distribution</td>
+<td><code>fix-client-gateway</code></td>
+<td>Direct FIX sessions with clients.</td>
+</tr>
+<tr class="even">
+<td>Distribution</td>
+<td><code>client-portal-gateway</code></td>
+<td>Bank-owned single-dealer portal (own UI) over WebSocket.</td>
+</tr>
+<tr class="odd">
+<td>Distribution</td>
+<td><code>venue-api-gateway</code></td>
+<td>Hosted venues and multi-dealer platforms reached through their
+APIs.</td>
+</tr>
+<tr class="even">
+<td>Shared</td>
+<td><code>common/*</code></td>
+<td>Messaging abstraction (<code>conduit</code>), domain model, codecs,
+clocks, reference-config client, test kit.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-out-of-scope-other-repositories--teams">4. Out of scope (other
+repositories / teams)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Why it is outside</th>
+<th>Interface with turing-efx</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Market data aggregation, quant pricing models, cross-rate
+construction</td>
+<td>Pre-spot pricing belongs to the quant repository.</td>
+<td>Publishes a <strong>core ladder</strong> stream per pair onto
+<code>conduit</code>.</td>
+</tr>
+<tr class="even">
+<td>Exposure keeping, hedge models, auto-hedger, hedge order
+routing</td>
+<td>Owned by the hedging team. <strong>Never talks to the market-making
+core directly.</strong></td>
+<td>Sends <strong>skew signals</strong> to
+<code>spot-rate-composer</code>; subscribes to the <strong>deal
+stream</strong> from <code>deal-capture-service</code>.</td>
+</tr>
+<tr class="odd">
+<td>Settlement, confirmations, back office</td>
+<td>Owned by operations technology.</td>
+<td>Consumes <strong>deal documents</strong> from the durable settlement
+hand-off queue.</td>
+</tr>
+<tr class="even">
+<td>Venue connectivity for hedging</td>
+<td>Part of the hedging stack.</td>
+<td>None.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-proposed-repository-split">5. Proposed repository split</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Repository</th>
+<th>Contents</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>turing-efx</strong> (this)</td>
+<td>Everything in section 3.</td>
+<td>Core e-trading team</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>turing-efx-quant</td>
+<td>Aggregation, quant models, cross-rate construction, market data
+service.</td>
+<td>Quant team</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>turing-efx-hedging</td>
+<td>Exposure server, hedge model, auto-hedger, hedge routing.</td>
+<td>Hedging team</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>turing-efx-contracts <em>(optional)</em></td>
+<td>Message schemas shared by 1–3, versioned and published as an
+artifact.</td>
+<td>Jointly owned</td>
+</tr>
+</tbody>
+</table>
+<p>Until a contracts repository exists, the schemas live in
+<code>common/domain</code> and <code>common/codec</code> here and are
+published as a versioned artifact for repositories 2 and 3.</p>
+<h2 id="6-design-principles">6. Design principles</h2>
+<ol type="1">
+<li><strong>One writer per piece of state.</strong> Each ladder, quote
+cache and deal is mutated by exactly one thread; others read
+snapshots.</li>
+<li><strong>Transport is a detail.</strong> Components speak to
+<code>conduit</code> interfaces; Chronicle Queue / Map first, Aeron
+later, with no business-code change.</li>
+<li><strong>Every price leaves through a safety gate.</strong> No path
+from a pricing node to a client skips the final sanity and rounding
+gate.</li>
+<li><strong>Humans are a route, not an exception.</strong> Dealer
+intervention is a first-class flow with its own state machine and
+timers.</li>
+<li><strong>Deterministic and replayable.</strong> All inputs to the
+core are journalled so a day can be replayed to reproduce any price or
+decision.</li>
+<li><strong>Configuration is data.</strong> Spreads, limits, thresholds
+and switches come from <code>reference-config-service</code> and change
+live, without deploys.</li>
+</ol>
+<div class="pager"><span></span><a class="pager-card next" href="02-architecture-overview.html"><span class="pager-label">Next</span><span class="pager-title">02 · Architecture Overview</span></a></div>
+<footer>Generated from the Markdown sources in <code>docs/design/src</code> · 2026-12-03 16:33</footer></main><aside class="toc"><div class="toc-title">On this page</div><ul><li class="l2"><a href="#1-purpose">1. Purpose</a></li><li class="l2"><a href="#2-the-platform-in-one-picture">2. The platform in one
+picture</a></li><li class="l2"><a href="#3-in-scope">3. In scope</a></li><li class="l2"><a href="#4-out-of-scope-other-repositories--teams">4. Out of scope (other
+repositories / teams)</a></li><li class="l2"><a href="#5-proposed-repository-split">5. Proposed repository split</a></li><li class="l2"><a href="#6-design-principles">6. Design principles</a></li></ul></aside></div>
+<script>window.__SEARCH_INDEX = [{"d": "01", "t": "01 \u00b7 Scope, Context and Repository Boundaries", "u": "01-scope-and-context.html"}, {"d": "02", "t": "02 \u00b7 Architecture Overview", "u": "02-architecture-overview.html"}, {"d": "03", "t": "03 \u00b7 Domain Vocabulary and Shared Model", "u": "03-domain-vocabulary.html"}, {"d": "04", "t": "04 \u00b7 Conduit \u2014 Messaging Abstraction", "u": "04-conduit-messaging.html"}, {"d": "05", "t": "05 \u00b7 Quote Engine \u2014 Pricing Pipeline", "u": "05-quote-engine-pricing.html"}, {"d": "06", "t": "06 \u00b7 Quote Request Intake and Routing", "u": "06-request-intake-and-routing.html"}, {"d": "07", "t": "07 \u00b7 Quote Handling, Quote Ring Cache and Dispatch", "u": "07-quote-cache-and-dispatch.html"}, {"d": "08", "t": "08 \u00b7 Deal Engine \u2014 Order Intake and Vetting Pipeline", "u": "08-deal-engine-vetting.html"}, {"d": "09", "t": "09 \u00b7 Dealer Intervention \u2014 Service and Console", "u": "09-dealer-intervention.html"}, {"d": "10", "t": "10 \u00b7 Spot Rate Composer, Forward Curve Engine and Console", "u": "10-spot-and-forward-pricing.html"}, {"d": "11", "t": "11 \u00b7 Deal Capture Service", "u": "11-deal-capture.html"}, {"d": "12", "t": "12 \u00b7 Reference Config Service, Client Library and Console", "u": "12-reference-config.html"}, {"d": "13", "t": "13 \u00b7 Client Gateways", "u": "13-client-gateways.html"}, {"d": "14", "t": "14 \u00b7 Non-functional Design", "u": "14-non-functional-design.html"}, {"d": "15", "t": "15 \u00b7 Repository Layout, Roadmap and Open Questions", "u": "15-repository-layout-and-roadmap.html"}, {"d": "01", "t": "1. Purpose", "u": "01-scope-and-context.html#1-purpose"}, {"d": "01", "t": "2. The platform in one\npicture", "u": "01-scope-and-context.html#2-the-platform-in-one-picture"}, {"d": "01", "t": "3. In scope", "u": "01-scope-and-context.html#3-in-scope"}, {"d": "01", "t": "4. Out of scope (other\nrepositories / teams)", "u": "01-scope-and-context.html#4-out-of-scope-other-repositories--teams"}, {"d": "01", "t": "5. Proposed repository split", "u": "01-scope-and-context.html#5-proposed-repository-split"}, {"d": "01", "t": "6. Design principles", "u": "01-scope-and-context.html#6-design-principles"}, {"d": "02", "t": "1. Architecture stack", "u": "02-architecture-overview.html#1-architecture-stack"}, {"d": "02", "t": "2. The two main paths", "u": "02-architecture-overview.html#2-the-two-main-paths"}, {"d": "02", "t": "Price path: spot ladder\nto client quote", "u": "02-architecture-overview.html#price-path-spot-ladder-to-client-quote"}, {"d": "02", "t": "Deal path: client order\nto captured deal", "u": "02-architecture-overview.html#deal-path-client-order-to-captured-deal"}, {"d": "02", "t": "3. The three main journeys", "u": "02-architecture-overview.html#3-the-three-main-journeys"}, {"d": "02", "t": "3.1 Streaming price to client", "u": "02-architecture-overview.html#31-streaming-price-to-client"}, {"d": "02", "t": "3.2\nClient request for quote (RFQ), auto or dealer-priced", "u": "02-architecture-overview.html#32-client-request-for-quote-rfq-auto-or-dealer-priced"}, {"d": "02", "t": "3.3 Deal", "u": "02-architecture-overview.html#33-deal"}, {"d": "02", "t": "4. Deployment view", "u": "02-architecture-overview.html#4-deployment-view"}, {"d": "02", "t": "5. Technology\nbaseline (proposed, to confirm)", "u": "02-architecture-overview.html#5-technology-baseline-proposed-to-confirm"}, {"d": "03", "t": "1. Why a vocabulary", "u": "03-domain-vocabulary.html#1-why-a-vocabulary"}, {"d": "03", "t": "2. Pricing terms", "u": "03-domain-vocabulary.html#2-pricing-terms"}, {"d": "03", "t": "3. Request and quote terms", "u": "03-domain-vocabulary.html#3-request-and-quote-terms"}, {"d": "03", "t": "4. Deal terms", "u": "03-domain-vocabulary.html#4-deal-terms"}, {"d": "03", "t": "5. Shared model\n(common/domain)", "u": "03-domain-vocabulary.html#5-shared-model-commondomain"}, {"d": "03", "t": "6. Keys and identifiers", "u": "03-domain-vocabulary.html#6-keys-and-identifiers"}, {"d": "04", "t": "1. Goal", "u": "04-conduit-messaging.html#1-goal"}, {"d": "04", "t": "2. Three communication shapes", "u": "04-conduit-messaging.html#2-three-communication-shapes"}, {"d": "04", "t": "3. Rules the API enforces", "u": "04-conduit-messaging.html#3-rules-the-api-enforces"}, {"d": "04", "t": "4. Channel catalogue", "u": "04-conduit-messaging.html#4-channel-catalogue"}, {"d": "04", "t": "5. Why these transports", "u": "04-conduit-messaging.html#5-why-these-transports"}, {"d": "04", "t": "6. Module layout", "u": "04-conduit-messaging.html#6-module-layout"}, {"d": "05", "t": "1. Summary", "u": "05-quote-engine-pricing.html#1-summary"}, {"d": "05", "t": "2. Wiring", "u": "05-quote-engine-pricing.html#2-wiring"}, {"d": "05", "t": "3. Band lane nodes", "u": "05-quote-engine-pricing.html#3-band-lane-nodes"}, {"d": "05", "t": "4. Distribution graph nodes", "u": "05-quote-engine-pricing.html#4-distribution-graph-nodes"}, {"d": "05", "t": "5. When graphs compute", "u": "05-quote-engine-pricing.html#5-when-graphs-compute"}, {"d": "05", "t": "6. Subscription wiring", "u": "05-quote-engine-pricing.html#6-subscription-wiring"}, {"d": "05", "t": "7. Inputs that change the\ngraph live", "u": "05-quote-engine-pricing.html#7-inputs-that-change-the-graph-live"}, {"d": "05", "t": "8. Performance targets (to\nconfirm)", "u": "05-quote-engine-pricing.html#8-performance-targets-to-confirm"}, {"d": "06", "t": "1. Summary", "u": "06-request-intake-and-routing.html#1-summary"}, {"d": "06", "t": "2. Intake flow", "u": "06-request-intake-and-routing.html#2-intake-flow"}, {"d": "06", "t": "3. Admission rules", "u": "06-request-intake-and-routing.html#3-admission-rules"}, {"d": "06", "t": "3.1 Size and exposure (all\nrequests)", "u": "06-request-intake-and-routing.html#31-size-and-exposure-all-requests"}, {"d": "06", "t": "3.2 Credit (RFQ)", "u": "06-request-intake-and-routing.html#32-credit-rfq"}, {"d": "06", "t": "4. Route decision", "u": "06-request-intake-and-routing.html#4-route-decision"}, {"d": "06", "t": "5. Dealer hand-off with\nauto fallback", "u": "06-request-intake-and-routing.html#5-dealer-hand-off-with-auto-fallback"}, {"d": "06", "t": "6. Client RFQ message flow\n(FIX view)", "u": "06-request-intake-and-routing.html#6-client-rfq-message-flow-fix-view"}, {"d": "06", "t": "7. Teardown", "u": "06-request-intake-and-routing.html#7-teardown"}, {"d": "07", "t": "1. Summary", "u": "07-quote-cache-and-dispatch.html#1-summary"}, {"d": "07", "t": "2. Quote handling flow", "u": "07-quote-cache-and-dispatch.html#2-quote-handling-flow"}, {"d": "07", "t": "3. Quote keys", "u": "07-quote-cache-and-dispatch.html#3-quote-keys"}, {"d": "07", "t": "4. Quote ring cache", "u": "07-quote-cache-and-dispatch.html#4-quote-ring-cache"}, {"d": "07", "t": "5. Bulk quote dispatch", "u": "07-quote-cache-and-dispatch.html#5-bulk-quote-dispatch"}, {"d": "07", "t": "6. Outbound guards", "u": "07-quote-cache-and-dispatch.html#6-outbound-guards"}, {"d": "08", "t": "1. Summary", "u": "08-deal-engine-vetting.html#1-summary"}, {"d": "08", "t": "2. Order intake", "u": "08-deal-engine-vetting.html#2-order-intake"}, {"d": "08", "t": "3. Vetting lanes", "u": "08-deal-engine-vetting.html#3-vetting-lanes"}, {"d": "08", "t": "4. Lane processor loop", "u": "08-deal-engine-vetting.html#4-lane-processor-loop"}, {"d": "08", "t": "5. Pre-hold rules", "u": "08-deal-engine-vetting.html#5-pre-hold-rules"}, {"d": "08", "t": "6. Hold window (streaming\nonly)", "u": "08-deal-engine-vetting.html#6-hold-window-streaming-only"}, {"d": "08", "t": "7. Post-acceptance rules", "u": "08-deal-engine-vetting.html#7-post-acceptance-rules"}, {"d": "08", "t": "8. Client messages", "u": "08-deal-engine-vetting.html#8-client-messages"}, {"d": "09", "t": "1. Summary", "u": "09-dealer-intervention.html#1-summary"}, {"d": "09", "t": "2. Components", "u": "09-dealer-intervention.html#2-components"}, {"d": "09", "t": "3. Ticket lifecycle", "u": "09-dealer-intervention.html#3-ticket-lifecycle"}, {"d": "09", "t": "4. Message flows", "u": "09-dealer-intervention.html#4-message-flows"}, {"d": "09", "t": "4.1 Priced and accepted", "u": "09-dealer-intervention.html#41-priced-and-accepted"}, {"d": "09", "t": "4.2 Passed (no dealer, or\ndealer passes)", "u": "09-dealer-intervention.html#42-passed-no-dealer-or-dealer-passes"}, {"d": "09", "t": "4.3 Client cancels", "u": "09-dealer-intervention.html#43-client-cancels"}, {"d": "09", "t": "4.4 Dealer withdraws price", "u": "09-dealer-intervention.html#44-dealer-withdraws-price"}, {"d": "09", "t": "5. Core-side handling of\ndealer events", "u": "09-dealer-intervention.html#5-core-side-handling-of-dealer-events"}, {"d": "09", "t": "6. Console screens", "u": "09-dealer-intervention.html#6-console-screens"}, {"d": "09", "t": "7. Timers and rules", "u": "09-dealer-intervention.html#7-timers-and-rules"}, {"d": "10", "t": "1. Spot rate composer", "u": "10-spot-and-forward-pricing.html#1-spot-rate-composer"}, {"d": "10", "t": "2. Forward curve engine", "u": "10-spot-and-forward-pricing.html#2-forward-curve-engine"}, {"d": "10", "t": "3. Forward curve console", "u": "10-spot-and-forward-pricing.html#3-forward-curve-console"}, {"d": "11", "t": "1. Summary", "u": "11-deal-capture.html#1-summary"}, {"d": "11", "t": "2. Flow", "u": "11-deal-capture.html#2-flow"}, {"d": "11", "t": "3. Guarantees", "u": "11-deal-capture.html#3-guarantees"}, {"d": "11", "t": "4. Deal document (outline)", "u": "11-deal-capture.html#4-deal-document-outline"}, {"d": "12", "t": "1. Summary", "u": "12-reference-config.html#1-summary"}, {"d": "12", "t": "2. What it holds", "u": "12-reference-config.html#2-what-it-holds"}, {"d": "12", "t": "3. Change rules", "u": "12-reference-config.html#3-change-rules"}, {"d": "12", "t": "4. Console", "u": "12-reference-config.html#4-console"}, {"d": "13", "t": "1. Summary", "u": "13-client-gateways.html#1-summary"}, {"d": "13", "t": "2. The three gateways", "u": "13-client-gateways.html#2-the-three-gateways"}, {"d": "13", "t": "3. FIX mapping (core subset)", "u": "13-client-gateways.html#3-fix-mapping-core-subset"}, {"d": "13", "t": "4. Shared gateway kit\n(common)", "u": "13-client-gateways.html#4-shared-gateway-kit-common"}, {"d": "14", "t": "1. Threading model", "u": "14-non-functional-design.html#1-threading-model"}, {"d": "14", "t": "2. Resilience", "u": "14-non-functional-design.html#2-resilience"}, {"d": "14", "t": "3. Determinism and replay", "u": "14-non-functional-design.html#3-determinism-and-replay"}, {"d": "14", "t": "4. Observability", "u": "14-non-functional-design.html#4-observability"}, {"d": "14", "t": "5. Security and entitlements", "u": "14-non-functional-design.html#5-security-and-entitlements"}, {"d": "14", "t": "6. Testing strategy", "u": "14-non-functional-design.html#6-testing-strategy"}, {"d": "15", "t": "1. Repository layout", "u": "15-repository-layout-and-roadmap.html#1-repository-layout"}, {"d": "15", "t": "2. Dependency rules", "u": "15-repository-layout-and-roadmap.html#2-dependency-rules"}, {"d": "15", "t": "3. Roadmap", "u": "15-repository-layout-and-roadmap.html#3-roadmap"}, {"d": "15", "t": "4. Open questions", "u": "15-repository-layout-and-roadmap.html#4-open-questions"}];</script>
+<script>
+(function() {
+  var bar = document.querySelector('.progress');
+  function onScroll() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  document.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var map = {}; links.forEach(function(a) { map[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) { links.forEach(function(a) { a.classList.remove('active'); });
+          var a = map[e.target.id]; if (a) a.classList.add('active'); }
+      });
+    }, { rootMargin: '0px 0px -75% 0px' });
+    Object.keys(map).forEach(function(id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+  }
+  document.querySelectorAll('figure.diagram.stack').forEach(function(f) {
+    f.addEventListener('click', function() { f.classList.toggle('zoom'); document.body.classList.toggle('zooming', f.classList.contains('zoom')); });
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') document.querySelectorAll('figure.zoom').forEach(function(f) { f.classList.remove('zoom'); document.body.classList.remove('zooming'); });
+  });
+  var q = document.getElementById('q'), res = document.getElementById('results');
+  var IDX = window.__SEARCH_INDEX || [];
+  if (q) q.addEventListener('input', function() {
+    var v = q.value.trim().toLowerCase(); res.innerHTML = '';
+    if (v.length < 2) return;
+    IDX.filter(function(e) { return e.t.toLowerCase().indexOf(v) >= 0; }).slice(0, 12).forEach(function(e) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = e.u; a.innerHTML = '<span class="r-doc"></span><span class="r-t"></span>';
+      a.firstChild.textContent = e.d; a.lastChild.textContent = e.t; li.appendChild(a); res.appendChild(li);
+    });
+  });
+})();
+</script>
+
+
+</body></html>

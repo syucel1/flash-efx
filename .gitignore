@@ -1,0 +1,12 @@
+# Build output and local files
+build/
+out/
+*.class
+.gradle/
+.idea/
+*.iml
+.vscode/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

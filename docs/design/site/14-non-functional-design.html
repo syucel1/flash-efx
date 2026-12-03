@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Non-functional Design · turing-efx</title>
+<style>:root {
+  --bg:#0b0f15; --bg-2:#0f141c; --panel:#121924; --panel-2:#161f2c; --line:#212b3a; --line-2:#2c3849;
+  --fg:#e6edf3; --fg-2:#b6c2d1; --muted:#7f8ea3; --accent:#60a5fa; --accent-2:#f472b6;
+  --code-bg:#0d131c; --radius:12px;
+  --c-client:#94a3b8; --c-gateway:#f5a524; --c-core:#f472b6; --c-pricing:#60a5fa; --c-human:#2dd4bf;
+  --c-post:#4ade80; --c-ref:#a78bfa; --c-msg:#818cf8; --c-warn:#f87171;
+  --sans: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:76px; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:15.5px; line-height:1.7; -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+::selection { background:#5b2440; }
+
+.acc-client { --acc:var(--c-client); } .acc-gateway { --acc:var(--c-gateway); } .acc-core { --acc:var(--c-core); }
+.acc-pricing { --acc:var(--c-pricing); } .acc-human { --acc:var(--c-human); } .acc-post { --acc:var(--c-post); }
+.acc-ref { --acc:var(--c-ref); } .acc-msg { --acc:var(--c-msg); } .acc-warn { --acc:var(--c-warn); }
+
+/* progress + top bar */
+.progress { position:fixed; top:0; left:0; height:3px; width:0; z-index:60; background:linear-gradient(90deg,var(--c-pricing),var(--c-core),var(--c-gateway),var(--c-post)); }
+.topbar { position:sticky; top:0; z-index:50; height:60px; display:flex; align-items:center; gap:14px; padding:0 22px;
+  background:rgba(11,15,21,.82); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+.logo { display:flex; align-items:center; gap:10px; color:var(--fg); font-weight:650; letter-spacing:.2px; }
+.logo:hover { text-decoration:none; }
+.logo-mark { width:22px; height:22px; border-radius:6px; background:conic-gradient(from 210deg,var(--c-pricing),var(--c-core),var(--c-gateway),var(--c-post),var(--c-human),var(--c-pricing)); box-shadow:0 0 0 3px rgba(244,114,182,.14); }
+.pill { font-size:12px; color:var(--fg-2); border:1px solid var(--line-2); border-radius:999px; padding:2px 10px; background:var(--panel); }
+.spacer { flex:1; }
+.top-link { font-size:13.5px; color:var(--fg); border:1px solid var(--line-2); border-radius:8px; padding:6px 12px; background:var(--panel); }
+.top-link:hover { border-color:var(--accent); text-decoration:none; }
+.menu { display:none; background:none; border:1px solid var(--line-2); color:var(--fg); border-radius:8px; padding:4px 9px; font-size:16px; cursor:pointer; }
+
+/* layout */
+.layout { display:grid; grid-template-columns:280px minmax(0,1fr) 240px; max-width:1600px; margin:0 auto; }
+body.home .layout { grid-template-columns:280px minmax(0,1fr); }
+.sidebar { position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto; padding:20px 14px 40px; border-right:1px solid var(--line); }
+.sidebar ul { list-style:none; margin:0; padding:0; }
+.nav-group { margin:22px 10px 8px; font-size:11.5px; font-weight:650; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); }
+.nav-home, .nav-link { display:flex; gap:10px; align-items:baseline; padding:7px 10px; border-radius:8px; color:var(--fg-2); font-size:14px; line-height:1.4; border-left:2px solid transparent; }
+.nav-home { margin-top:14px; }
+.nav-link .num { flex:none; min-width:30px; font-family:var(--mono); font-size:11.5px; color:var(--acc,var(--muted)); }
+.nav-home:hover, .nav-link:hover { background:var(--panel); color:var(--fg); text-decoration:none; }
+.nav-home.current, .nav-link.current { background:var(--panel-2); color:var(--fg); border-left-color:var(--acc,var(--accent)); }
+.search input { width:100%; padding:9px 12px; border-radius:9px; border:1px solid var(--line-2); background:var(--panel); color:var(--fg); font:inherit; font-size:13.5px; outline:none; }
+.search input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(96,165,250,.15); }
+.results { margin-top:6px !important; }
+.results a { display:block; padding:6px 10px; border-radius:7px; font-size:13px; color:var(--fg-2); }
+.results a:hover { background:var(--panel); text-decoration:none; }
+.results .r-doc { font-family:var(--mono); font-size:11px; color:var(--muted); margin-right:8px; }
+
+.content { min-width:0; padding:34px 56px 80px; }
+.toc { position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto; padding:34px 18px 40px 6px; font-size:13px; }
+.toc-title { font-size:11.5px; font-weight:650; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.toc ul { list-style:none; margin:0; padding:0; border-left:1px solid var(--line); }
+.toc a { display:block; padding:4px 12px; color:var(--muted); margin-left:-1px; border-left:2px solid transparent; line-height:1.45; }
+.toc li.l3 a { padding-left:24px; font-size:12.5px; }
+.toc a:hover { color:var(--fg); text-decoration:none; }
+.toc a.active { color:var(--fg); border-left-color:var(--acc,var(--accent)); }
+
+/* typography */
+.crumb { display:flex; gap:10px; align-items:center; margin-bottom:10px; font-family:var(--mono); font-size:12px; color:var(--muted); }
+h1 { font-size:34px; line-height:1.25; margin:4px 0 14px; letter-spacing:-.4px; font-weight:700; }
+body.doc h1 { background:linear-gradient(90deg,var(--fg) 40%,var(--acc,var(--accent))); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h2 { font-size:23px; margin:46px 0 14px; letter-spacing:-.2px; font-weight:650; border-top:1px solid var(--line); padding-top:26px; }
+h3 { font-size:17.5px; margin:30px 0 10px; color:var(--fg); font-weight:620; }
+h2 + h3 { margin-top:16px; }
+p, li { color:var(--fg-2); }
+strong { color:var(--fg); font-weight:620; }
+hr { border:none; border-top:1px solid var(--line); margin:30px 0; }
+
+code { font-family:var(--mono); font-size:.86em; background:#18212e; color:#e9c46a; padding:1.5px 6px; border-radius:5px; border:1px solid #223044; }
+pre { position:relative; background:var(--code-bg); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; overflow-x:auto; line-height:1.55; box-shadow:inset 0 1px 0 rgba(255,255,255,.02); }
+pre code { background:none; border:none; padding:0; color:#d6deea; font-size:13px; }
+div.sourceCode { margin:16px 0; }
+code.sourceCode > span > a:first-child { display:none; }
+.sourceCode .kw, .sourceCode .cf { color:#c792ea; } .sourceCode .dt { color:#82aaff; } .sourceCode .st, .sourceCode .ch { color:#a5e075; }
+.sourceCode .dv, .sourceCode .fl, .sourceCode .bn { color:#f78c6c; } .sourceCode .co, .sourceCode .do { color:#6b7a90; font-style:italic; }
+.sourceCode .fu { color:#7fdbca; } .sourceCode .op { color:#89ddff; } .sourceCode .at, .sourceCode .an { color:#ffcb6b; }
+
+table { width:100%; border-collapse:separate; border-spacing:0; margin:18px 0; font-size:14px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:block; overflow-x:auto; }
+table > thead, table > tbody { display:table; width:100%; border-collapse:separate; border-spacing:0; }
+thead th { background:var(--panel-2); color:var(--fg); font-weight:620; font-size:12.5px; letter-spacing:.3px; text-transform:uppercase; }
+th, td { padding:10px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:nth-child(even) td { background:rgba(255,255,255,.015); }
+tbody tr:hover td { background:rgba(244,114,182,.05); }
+td { color:var(--fg-2); }
+
+blockquote { margin:18px 0; padding:12px 18px; border:1px solid var(--line); border-left:3px solid var(--acc,var(--accent)); border-radius:10px; background:linear-gradient(90deg,rgba(96,165,250,.07),transparent 70%); }
+blockquote p { margin:4px 0; color:var(--fg-2); }
+.crumb + h1 + blockquote { font-family:var(--mono); font-size:13px; }
+
+/* diagrams */
+figure.diagram { margin:22px 0; padding:22px; background:radial-gradient(ellipse at top,#131c29 0%,var(--bg-2) 70%); border:1px solid var(--line); border-radius:16px; text-align:center; overflow-x:auto; }
+figure.diagram svg { max-width:100%; height:auto; }
+figure.diagram.stack svg { width:100%; }
+figure.diagram figcaption { margin-top:10px; font-size:12.5px; color:var(--muted); }
+
+/* chips, pager, footer */
+.chip { display:inline-flex; align-items:center; gap:6px; padding:2px 10px; font-family:var(--sans); font-size:12px; color:var(--fg-2); border:1px solid var(--line-2); border-radius:999px; background:var(--panel); }
+.chip::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--acc,var(--accent)); box-shadow:0 0 8px var(--acc,var(--accent)); }
+.pager { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:56px; }
+.pager-card { display:flex; flex-direction:column; gap:4px; padding:16px 18px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); }
+.pager-card:hover { border-color:var(--accent); text-decoration:none; }
+.pager-card.next { text-align:right; }
+.pager-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.pager-title { color:var(--fg); font-weight:600; }
+footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+
+/* landing */
+.hero { position:relative; padding:46px 44px 38px; margin:6px 0 10px; border:1px solid var(--line); border-radius:20px; overflow:hidden;
+  background:radial-gradient(900px 300px at 0% 0%,rgba(96,165,250,.14),transparent 60%),
+             radial-gradient(700px 300px at 100% 0%,rgba(244,114,182,.16),transparent 60%),
+             radial-gradient(600px 300px at 60% 120%,rgba(245,165,36,.10),transparent 60%), var(--bg-2); }
+.eyebrow { font-family:var(--mono); font-size:12px; color:var(--c-core); letter-spacing:.6px; text-transform:uppercase; }
+.hero h1 { font-size:46px; margin:10px 0 12px; letter-spacing:-1px; background:linear-gradient(90deg,#fff,#b9c7ff 55%,#f9a8d4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lead { max-width:780px; font-size:17px; color:var(--fg-2); }
+.hero-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:26px 0 18px; }
+.hero-stats div { padding:14px 16px; border:1px solid var(--line-2); border-radius:12px; background:rgba(11,15,21,.55); }
+.hero-stats b { display:block; color:var(--fg); font-size:14.5px; font-weight:620; }
+.hero-stats span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; }
+.legend { display:flex; flex-wrap:wrap; gap:8px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; margin:16px 0 10px; }
+.card { position:relative; display:flex; flex-direction:column; gap:6px; padding:20px 20px 22px; border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; transition:transform .15s ease,border-color .15s ease; }
+.card::before { content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--acc); }
+.card::after { content:""; position:absolute; right:-40px; top:-40px; width:120px; height:120px; border-radius:50%; background:var(--acc); opacity:.07; }
+.card:hover { transform:translateY(-2px); border-color:var(--acc); text-decoration:none; }
+.card-num { font-family:var(--mono); font-size:12px; color:var(--acc); }
+.card-title { color:var(--fg); font-size:17px; font-weight:640; }
+.card-desc { color:var(--muted); font-size:13.5px; line-height:1.55; }
+
+/* responsive */
+@media (max-width:1200px) { .layout { grid-template-columns:260px minmax(0,1fr); } .toc { display:none; } }
+@media (max-width:860px) {
+  .layout, body.home .layout { grid-template-columns:minmax(0,1fr); }
+  .menu { display:inline-block; }
+  .sidebar { display:none; position:fixed; top:60px; left:0; width:290px; z-index:40; background:var(--bg); }
+  body.nav-open .sidebar { display:block; }
+  .content { padding:24px 20px 60px; }
+  .hero { padding:30px 22px; } .hero h1 { font-size:34px; } .hero-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pill { display:none; }
+}
+
+/* click to enlarge stacked diagrams */
+figure.diagram.stack { cursor:zoom-in; position:relative; }
+figure.diagram.stack::after { content:"click to enlarge"; position:absolute; top:10px; right:14px; font-size:11px; color:var(--muted); letter-spacing:.4px; }
+figure.diagram.stack.zoom { position:fixed; inset:16px; z-index:100; margin:0; overflow:auto; cursor:zoom-out; background:var(--bg-2); box-shadow:0 20px 80px rgba(0,0,0,.6); }
+figure.diagram.stack.zoom::after { content:"click or Esc to close"; position:fixed; top:26px; right:36px; }
+figure.diagram.stack.zoom svg { width:auto; max-width:none; min-width:1500px; height:auto; }
+body.zooming::before { content:""; position:fixed; inset:0; z-index:99; background:rgba(5,8,12,.75); }
+</style></head>
+<body class="doc acc-warn"><div class="progress" style="width: 0%;"></div><header class="topbar"><button class="menu" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button><a class="logo" href="index.html"><span class="logo-mark"></span>turing-efx</a><span class="pill">Design phase · Draft v0.1</span><span class="spacer"></span><a class="top-link" href="../pdf/turing-efx-design.pdf">Download PDF</a></header>
+<div class="layout"><nav class="sidebar" aria-label="Documentation"><div class="search"><input id="q" type="search" placeholder="Search headings..." autocomplete="off"><ul id="results" class="results"></ul></div><a class="nav-home" href="index.html">Home</a><div class="nav-group">Foundations</div><ul><li><a class="nav-link acc-client" href="01-scope-and-context.html"><span class="num">01</span><span>Scope, Context and Repository Boundaries</span></a></li><li><a class="nav-link acc-core" href="02-architecture-overview.html"><span class="num">02</span><span>Architecture Overview</span></a></li><li><a class="nav-link acc-msg" href="03-domain-vocabulary.html"><span class="num">03</span><span>Domain Vocabulary and Shared Model</span></a></li><li><a class="nav-link acc-msg" href="04-conduit-messaging.html"><span class="num">04</span><span>Conduit — Messaging Abstraction</span></a></li></ul><div class="nav-group">Market-making core</div><ul><li><a class="nav-link acc-core" href="05-quote-engine-pricing.html"><span class="num">05</span><span>Quote Engine — Pricing Pipeline</span></a></li><li><a class="nav-link acc-core" href="06-request-intake-and-routing.html"><span class="num">06</span><span>Quote Request Intake and Routing</span></a></li><li><a class="nav-link acc-core" href="07-quote-cache-and-dispatch.html"><span class="num">07</span><span>Quote Handling, Quote Ring Cache and Dispatch</span></a></li><li><a class="nav-link acc-core" href="08-deal-engine-vetting.html"><span class="num">08</span><span>Deal Engine — Order Intake and Vetting Pipeline</span></a></li></ul><div class="nav-group">Around the core</div><ul><li><a class="nav-link acc-human" href="09-dealer-intervention.html"><span class="num">09</span><span>Dealer Intervention — Service and Console</span></a></li><li><a class="nav-link acc-pricing" href="10-spot-and-forward-pricing.html"><span class="num">10</span><span>Spot Rate Composer, Forward Curve Engine and Console</span></a></li><li><a class="nav-link acc-post" href="11-deal-capture.html"><span class="num">11</span><span>Deal Capture Service</span></a></li><li><a class="nav-link acc-ref" href="12-reference-config.html"><span class="num">12</span><span>Reference Config Service, Client Library and Console</span></a></li><li><a class="nav-link acc-gateway" href="13-client-gateways.html"><span class="num">13</span><span>Client Gateways</span></a></li></ul><div class="nav-group">Running it</div><ul><li><a class="nav-link current acc-warn" href="14-non-functional-design.html"><span class="num">14</span><span>Non-functional Design</span></a></li><li><a class="nav-link acc-client" href="15-repository-layout-and-roadmap.html"><span class="num">15</span><span>Repository Layout, Roadmap and Open Questions</span></a></li></ul><div class="nav-group">Downloads</div><ul><li><a class="nav-link" href="../pdf/turing-efx-design.pdf"><span class="num">PDF</span><span>Full design set</span></a></li></ul></nav><main class="content"><div class="crumb"><span class="chip acc-warn">Running it</span><span>14</span></div><h1 id="14--non-functional-design">14 · Non-functional Design</h1>
+<blockquote>
+<p>threading · resilience · replay · observability · security</p>
+</blockquote>
+<h2 id="1-threading-model">1. Threading model</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Threads</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>spot-rate-composer</td>
+<td>1 pricing loop per pair group</td>
+<td>Single writer of the spot ladder per pair.</td>
+</tr>
+<tr class="even">
+<td>quote-engine</td>
+<td>1 pricing loop per pair group; 1 dispatch loop</td>
+<td>Band and distribution graphs, ring cache and request ledger written
+only by the pricing loop.</td>
+</tr>
+<tr class="odd">
+<td>deal-engine</td>
+<td>1 intake loop; N vetting lanes (default 4)</td>
+<td>A deal is processed on one lane end to end; account affinity keeps
+order per client.</td>
+</tr>
+<tr class="even">
+<td>Gateways</td>
+<td>1 I/O loop per session group</td>
+<td>No business logic.</td>
+</tr>
+<tr class="odd">
+<td>Services</td>
+<td>Event loops per partition</td>
+<td>Single writer per partition key.</td>
+</tr>
+</tbody>
+</table>
+<p>All hot-path loops are pinned to isolated cores and busy-spin; idle
+strategies are configurable per environment.</p>
+<h2 id="2-resilience">2. Resilience</h2>
+<figure class="diagram"><div class="mermaid" data-processed="true"><svg id="mermaid-1796315606784" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" style="max-width: 1296.84375px;" viewBox="0 -0.000003814697265625 1296.84375 132.57745361328125" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mermaid-1796315606784{font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;fill:#c9d4e0;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mermaid-1796315606784 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mermaid-1796315606784 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mermaid-1796315606784 .error-icon{fill:#121924;}#mermaid-1796315606784 .error-text{fill:#ede6db;stroke:#ede6db;}#mermaid-1796315606784 .edge-thickness-normal{stroke-width:1px;}#mermaid-1796315606784 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1796315606784 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1796315606784 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-1796315606784 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1796315606784 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1796315606784 .marker{fill:#7d8ba0;stroke:#7d8ba0;}#mermaid-1796315606784 .marker.cross{stroke:#7d8ba0;}#mermaid-1796315606784 svg{font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;}#mermaid-1796315606784 p{margin:0;}#mermaid-1796315606784 .label{font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#e6edf3;}#mermaid-1796315606784 .cluster-label text{fill:#9fb0c4;}#mermaid-1796315606784 .cluster-label span{color:#9fb0c4;}#mermaid-1796315606784 .cluster-label span p{background-color:transparent;}#mermaid-1796315606784 .label text,#mermaid-1796315606784 span{fill:#e6edf3;color:#e6edf3;}#mermaid-1796315606784 .node rect,#mermaid-1796315606784 .node circle,#mermaid-1796315606784 .node ellipse,#mermaid-1796315606784 .node polygon,#mermaid-1796315606784 .node path{fill:#18202c;stroke:#3b4a5e;stroke-width:1px;}#mermaid-1796315606784 .rough-node .label text,#mermaid-1796315606784 .node .label text,#mermaid-1796315606784 .image-shape .label,#mermaid-1796315606784 .icon-shape .label{text-anchor:middle;}#mermaid-1796315606784 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-1796315606784 .rough-node .label,#mermaid-1796315606784 .node .label,#mermaid-1796315606784 .image-shape .label,#mermaid-1796315606784 .icon-shape .label{text-align:center;}#mermaid-1796315606784 .node.clickable{cursor:pointer;}#mermaid-1796315606784 .root .anchor path{fill:#7d8ba0!important;stroke-width:0;stroke:#7d8ba0;}#mermaid-1796315606784 .arrowheadPath{fill:#f2eee8;}#mermaid-1796315606784 .edgePath .path{stroke:#7d8ba0;stroke-width:1px;}#mermaid-1796315606784 .flowchart-link{stroke:#7d8ba0;fill:none;}#mermaid-1796315606784 .edgeLabel{background-color:#0d1117;text-align:center;}#mermaid-1796315606784 .edgeLabel p{background-color:#0d1117;}#mermaid-1796315606784 .edgeLabel rect{opacity:0.5;background-color:#0d1117;fill:#0d1117;}#mermaid-1796315606784 .labelBkg{background-color:rgba(13, 17, 23, 0.5);}#mermaid-1796315606784 .cluster rect{fill:#111823;stroke:#2a3646;stroke-width:1px;}#mermaid-1796315606784 .cluster text{fill:#9fb0c4;}#mermaid-1796315606784 .cluster span{color:#9fb0c4;}#mermaid-1796315606784 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;font-size:12px;background:#121924;border:1px solid hsl(216.6666666667, 0%, 20.5882352941%);border-radius:2px;pointer-events:none;z-index:100;}#mermaid-1796315606784 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#c9d4e0;}#mermaid-1796315606784 rect.text{fill:none;stroke-width:0;}#mermaid-1796315606784 .icon-shape,#mermaid-1796315606784 .image-shape{background-color:#0d1117;text-align:center;}#mermaid-1796315606784 .icon-shape p,#mermaid-1796315606784 .image-shape p{background-color:#0d1117;padding:2px;}#mermaid-1796315606784 .icon-shape .label rect,#mermaid-1796315606784 .image-shape .label rect{opacity:0.5;background-color:#0d1117;fill:#0d1117;}#mermaid-1796315606784 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mermaid-1796315606784 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mermaid-1796315606784 .node .neo-node{stroke:#3b4a5e;}#mermaid-1796315606784 [data-look="neo"].node rect,#mermaid-1796315606784 [data-look="neo"].cluster rect,#mermaid-1796315606784 [data-look="neo"].node polygon{stroke:url(#mermaid-1796315606784-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315606784 [data-look="neo"].swimlane.cluster rect{filter:none;}#mermaid-1796315606784 [data-look="neo"].node path{stroke:url(#mermaid-1796315606784-gradient);stroke-width:1px;}#mermaid-1796315606784 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315606784 [data-look="neo"].node .neo-line path{stroke:#3b4a5e;filter:none;}#mermaid-1796315606784 [data-look="neo"].node circle{stroke:url(#mermaid-1796315606784-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315606784 [data-look="neo"].node circle .state-start{fill:#000000;}#mermaid-1796315606784 [data-look="neo"].icon-shape .icon{fill:url(#mermaid-1796315606784-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315606784 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mermaid-1796315606784-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mermaid-1796315606784 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}#mermaid-1796315606784 .client&gt;*{fill:rgb(28, 35, 48)!important;stroke:rgb(148, 163, 184)!important;color:rgb(226, 232, 240)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .client span{fill:rgb(28, 35, 48)!important;stroke:rgb(148, 163, 184)!important;color:rgb(226, 232, 240)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .client tspan{fill:rgb(226, 232, 240)!important;}#mermaid-1796315606784 .gateway&gt;*{fill:rgb(58, 42, 16)!important;stroke:rgb(245, 165, 36)!important;color:rgb(255, 228, 181)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .gateway span{fill:rgb(58, 42, 16)!important;stroke:rgb(245, 165, 36)!important;color:rgb(255, 228, 181)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .gateway tspan{fill:rgb(255, 228, 181)!important;}#mermaid-1796315606784 .core&gt;*{fill:rgb(70, 25, 45)!important;stroke:rgb(244, 114, 182)!important;color:rgb(252, 231, 243)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .core span{fill:rgb(70, 25, 45)!important;stroke:rgb(244, 114, 182)!important;color:rgb(252, 231, 243)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .core tspan{fill:rgb(252, 231, 243)!important;}#mermaid-1796315606784 .pricing&gt;*{fill:rgb(18, 44, 77)!important;stroke:rgb(96, 165, 250)!important;color:rgb(219, 234, 254)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .pricing span{fill:rgb(18, 44, 77)!important;stroke:rgb(96, 165, 250)!important;color:rgb(219, 234, 254)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .pricing tspan{fill:rgb(219, 234, 254)!important;}#mermaid-1796315606784 .human&gt;*{fill:rgb(14, 58, 53)!important;stroke:rgb(45, 212, 191)!important;color:rgb(204, 251, 241)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .human span{fill:rgb(14, 58, 53)!important;stroke:rgb(45, 212, 191)!important;color:rgb(204, 251, 241)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .human tspan{fill:rgb(204, 251, 241)!important;}#mermaid-1796315606784 .post&gt;*{fill:rgb(18, 54, 31)!important;stroke:rgb(74, 222, 128)!important;color:rgb(220, 252, 231)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .post span{fill:rgb(18, 54, 31)!important;stroke:rgb(74, 222, 128)!important;color:rgb(220, 252, 231)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .post tspan{fill:rgb(220, 252, 231)!important;}#mermaid-1796315606784 .ref&gt;*{fill:rgb(43, 29, 79)!important;stroke:rgb(167, 139, 250)!important;color:rgb(237, 233, 254)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .ref span{fill:rgb(43, 29, 79)!important;stroke:rgb(167, 139, 250)!important;color:rgb(237, 233, 254)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .ref tspan{fill:rgb(237, 233, 254)!important;}#mermaid-1796315606784 .msg&gt;*{fill:rgb(30, 34, 80)!important;stroke:rgb(129, 140, 248)!important;color:rgb(224, 231, 255)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .msg span{fill:rgb(30, 34, 80)!important;stroke:rgb(129, 140, 248)!important;color:rgb(224, 231, 255)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .msg tspan{fill:rgb(224, 231, 255)!important;}#mermaid-1796315606784 .ext&gt;*{fill:rgb(21, 27, 36)!important;stroke:rgb(100, 116, 139)!important;color:rgb(203, 213, 225)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .ext span{fill:rgb(21, 27, 36)!important;stroke:rgb(100, 116, 139)!important;color:rgb(203, 213, 225)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .ext tspan{fill:rgb(203, 213, 225)!important;}#mermaid-1796315606784 .warn&gt;*{fill:rgb(69, 26, 26)!important;stroke:rgb(248, 113, 113)!important;color:rgb(254, 226, 226)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .warn span{fill:rgb(69, 26, 26)!important;stroke:rgb(248, 113, 113)!important;color:rgb(254, 226, 226)!important;stroke-width:1.5px!important;}#mermaid-1796315606784 .warn tspan{fill:rgb(254, 226, 226)!important;}#mermaid-1796315606784 .layer&gt;*{fill:rgb(17, 24, 35)!important;stroke:rgb(42, 54, 70)!important;color:rgb(159, 176, 196)!important;}#mermaid-1796315606784 .layer span{fill:rgb(17, 24, 35)!important;stroke:rgb(42, 54, 70)!important;color:rgb(159, 176, 196)!important;}#mermaid-1796315606784 .layer tspan{fill:rgb(159, 176, 196)!important;}</style><g><marker id="mermaid-1796315606784_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796315606784_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796315606784_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796315606784_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mermaid-1796315606784_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796315606784_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796315606784_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796315606784_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796315606784_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796315606784_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796315606784_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mermaid-1796315606784_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M338.859,44.718L351.035,44.718C363.211,44.718,387.563,44.718,411.247,44.718C434.932,44.718,457.951,44.718,469.46,44.718L480.969,44.718" id="mermaid-1796315606784-L_P_J_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_P_J_0" data-points="W3sieCI6MzM4Ljg1OTM3NSwieSI6NDQuNzE4MzAzNjgwNDE5OTJ9LHsieCI6NDExLjkxNDA2MjUsInkiOjQ0LjcxODMwMzY4MDQxOTkyfSx7IngiOjQ4NC45Njg3NSwieSI6NDQuNzE4MzAzNjgwNDE5OTJ9XQ==" data-look="classic" marker-end="url(#mermaid-1796315606784_flowchart-v2-pointEnd)"></path><path d="M609.547,44.718L615.755,44.718C621.964,44.718,634.38,44.718,646.154,46.261C657.929,47.804,669.06,50.89,674.626,52.433L680.192,53.976" id="mermaid-1796315606784-L_J_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_J_S_0" data-points="W3sieCI6NjA5LjU0Njg3NSwieSI6NDQuNzE4MzAzNjgwNDE5OTJ9LHsieCI6NjQ2Ljc5Njg3NSwieSI6NDQuNzE4MzAzNjgwNDE5OTJ9LHsieCI6Njg0LjA0Njg3NSwieSI6NTUuMDQ0OTEzODc1ODA1NDV9XQ==" data-look="classic" marker-end="url(#mermaid-1796315606784_flowchart-v2-pointEnd)"></path><path d="M182.933,52.577L187.551,51.268C192.169,49.958,201.405,47.338,209.689,46.028C217.974,44.718,225.307,44.718,228.974,44.718L232.641,44.718" id="mermaid-1796315606784-L_HB_P_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_HB_P_0" data-points="W3sieCI6MTgyLjkzMjk2OTkwOTA5NDI1LCJ5Ijo1Mi41Nzc0NTU1MjA2Mjk4OH0seyJ4IjoyMTAuNjQwNjI1LCJ5Ijo0NC43MTgzMDM2ODA0MTk5Mn0seyJ4IjoyMzIuNjQwNjI1LCJ5Ijo0NC43MTgzMDM2ODA0MTk5Mn1d" data-look="classic"></path><path d="M182.933,100.577L187.551,101.887C192.169,103.197,201.405,105.817,218.541,107.127C235.677,108.437,260.714,108.437,294.259,108.437C327.805,108.437,369.859,108.437,413.444,108.437C457.029,108.437,502.143,108.437,541.29,108.437C580.438,108.437,613.617,108.437,636.415,106.716C659.214,104.994,671.63,101.552,677.839,99.831L684.047,98.11" id="mermaid-1796315606784-L_HB_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_HB_S_0" data-points="W3sieCI6MTgyLjkzMjk2OTkwOTA5NDI1LCJ5IjoxMDAuNTc3NDU1NTIwNjI5ODh9LHsieCI6MjEwLjY0MDYyNSwieSI6MTA4LjQzNjYwNzM2MDgzOTg0fSx7IngiOjI4NS43NSwieSI6MTA4LjQzNjYwNzM2MDgzOTg0fSx7IngiOjQxMS45MTQwNjI1LCJ5IjoxMDguNDM2NjA3MzYwODM5ODR9LHsieCI6NTQ3LjI1NzgxMjUsInkiOjEwOC40MzY2MDczNjA4Mzk4NH0seyJ4Ijo2NDYuNzk2ODc1LCJ5IjoxMDguNDM2NjA3MzYwODM5ODR9LHsieCI6Njg0LjA0Njg3NSwieSI6OTguMTA5OTk3MTY1NDU0MzJ9XQ==" data-look="classic"></path><path d="M839.391,76.577L856.178,76.577C872.966,76.577,906.542,76.577,939.451,76.577C972.359,76.577,1004.602,76.577,1020.723,76.577L1036.844,76.577" id="mermaid-1796315606784-L_S_PR_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_S_PR_0" data-points="W3sieCI6ODM5LjM5MDYyNSwieSI6NzYuNTc3NDU1NTIwNjI5ODh9LHsieCI6OTQwLjExNzE4NzUsInkiOjc2LjU3NzQ1NTUyMDYyOTg4fSx7IngiOjEwNDAuODQzNzUsInkiOjc2LjU3NzQ1NTUyMDYyOTg4fV0=" data-look="classic" marker-end="url(#mermaid-1796315606784_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(411.9140625, 44.71830368041992)"><g class="label" data-id="L_P_J_0" transform="translate(-51.0546875, -12)"><foreignObject width="102.109375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>writes journal</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(646.796875, 44.71830368041992)"><g class="label" data-id="L_J_S_0" transform="translate(-15.25, -12)"><foreignObject width="30.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>tails</p></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_HB_P_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_HB_S_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(940.1171875, 76.57745552062988)"><g class="label" data-id="L_S_PR_0" transform="translate(-78.7265625, -12)"><foreignObject width="157.453125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>lease lost by primary</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default core" id="mermaid-1796315606784-flowchart-P-0" data-look="classic" transform="translate(285.75, 44.71830368041992)"><rect class="basic label-container" style="fill:#46192d !important;stroke:#f472b6 !important;stroke-width:1.5px !important" x="-53.109375" y="-24" width="106.21875" height="48"></rect><g class="label" style="color:#fce7f3 !important" transform="translate(-29.109375, -12)"><rect></rect><foreignObject width="58.21875" height="24"><div style="color: rgb(252, 231, 243) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fce7f3 !important" class="nodeLabel"><p>primary</p></span></div></foreignObject></g></g><g class="node default msg" id="mermaid-1796315606784-flowchart-J-1" data-look="classic" transform="translate(547.2578125, 44.71830368041992)"><path d="M0,12.478870594127589 a62.2890625,12.478870594127589 0,0,0 124.578125,0 a62.2890625,12.478870594127589 0,0,0 -124.578125,0 l0,48.478870594127585 a62.2890625,12.478870594127589 0,0,0 124.578125,0 l0,-48.478870594127585" class="basic label-container outer-path" style="fill:#1e2250 !important;stroke:#818cf8 !important;stroke-width:1.5px !important" transform="translate(-62.2890625, -36.71830589119138)"></path><g class="label" style="color:#e0e7ff !important" transform="translate(-56.2890625, -4)"><rect></rect><foreignObject width="112.578125" height="24"><div style="color: rgb(224, 231, 255) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#e0e7ff !important" class="nodeLabel"><p>conduit journal</p></span></div></foreignObject></g></g><g class="node default core" id="mermaid-1796315606784-flowchart-S-3" data-look="classic" transform="translate(761.71875, 76.57745552062988)"><rect class="basic label-container" style="fill:#46192d !important;stroke:#f472b6 !important;stroke-width:1.5px !important" x="-77.671875" y="-24" width="155.34375" height="48"></rect><g class="label" style="color:#fce7f3 !important" transform="translate(-53.671875, -12)"><rect></rect><foreignObject width="107.34375" height="24"><div style="color: rgb(252, 231, 243) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fce7f3 !important" class="nodeLabel"><p>warm standby</p></span></div></foreignObject></g></g><g class="node default core" id="mermaid-1796315606784-flowchart-HB-4" data-look="classic" transform="translate(98.3203125, 76.57745552062988)"><rect class="basic label-container" style="fill:#46192d !important;stroke:#f472b6 !important;stroke-width:1.5px !important" x="-90.3203125" y="-24" width="180.640625" height="48"></rect><g class="label" style="color:#fce7f3 !important" transform="translate(-66.3203125, -12)"><rect></rect><foreignObject width="132.640625" height="24"><div style="color: rgb(252, 231, 243) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fce7f3 !important" class="nodeLabel"><p>heartbeat + lease</p></span></div></foreignObject></g></g><g class="node default core" id="mermaid-1796315606784-flowchart-PR-9" data-look="classic" transform="translate(1164.84375, 76.57745552062988)"><rect class="basic label-container" style="fill:#46192d !important;stroke:#f472b6 !important;stroke-width:1.5px !important" x="-124" y="-48" width="248" height="96"></rect><g class="label" style="color:#fce7f3 !important" transform="translate(-100, -36)"><rect></rect><foreignObject width="200" height="72"><div style="color: rgb(252, 231, 243) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#fce7f3 !important" class="nodeLabel"><p>promote:<br>finish replay, take writer role</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="mermaid-1796315606784-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="mermaid-1796315606784-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="mermaid-1796315606784-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3b4a5e" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(216, 0%, 23.3333333333%)" stop-opacity="1"></stop></linearGradient></svg></div></figure>
+<ul>
+<li><strong>Primary + warm standby</strong> per core component, both
+reading the same input journals.</li>
+<li>The standby replays the journal and keeps the same in-memory state,
+but does not publish.</li>
+<li>A lease decides the writer. On failover, the standby finishes replay
+to the journal end, takes the lease, and starts publishing with sequence
+continuity.</li>
+<li>Gateways reconnect sessions; FIX sequence state is persisted.</li>
+<li>On any doubt about price state after failover, the core starts with
+all ladders <strong>indicative</strong> until fresh spot ladders
+arrive.</li>
+</ul>
+<h2 id="3-determinism-and-replay">3. Determinism and replay</h2>
+<ul>
+<li>Every input to the core (spot ladders, forward points, desk
+controls, config deltas, requests, orders, dealer events, clock ticks)
+is journalled.</li>
+<li>Business code reads time only from <code>common/chrono</code>, never
+from the system clock, so a replay reproduces every decision.</li>
+<li>A <strong>replay harness</strong> runs a day's journal through a
+component with the in-memory conduit binding and compares outputs.</li>
+</ul>
+<h2 id="4-observability">4. Observability</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Latency</td>
+<td>Nanosecond stamps at each hop; histograms per hop and per pair,
+exported every second.</td>
+</tr>
+<tr class="even">
+<td>Audit</td>
+<td>Every request, quote (sampled), order, vetting decision with reason,
+deal and config change on <code>ops.audit</code>.</td>
+</tr>
+<tr class="odd">
+<td>Health</td>
+<td>Per component: role, lag behind journal, loop duty cycle,
+back-pressure counts.</td>
+</tr>
+<tr class="even">
+<td>Alerts</td>
+<td>Safety gate failures, stale inputs, guard trips, lane backlog,
+failover.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-security-and-entitlements">5. Security and entitlements</h2>
+<ul>
+<li>UIs authenticate through the bank's single sign-on; roles: viewer,
+dealer, desk head, config editor, config approver, operations.</li>
+<li>Every UI action carries the user identity into the audit
+stream.</li>
+<li>Gateways authenticate sessions and map them to accounts; entitlement
+is checked at intake and again in vetting.</li>
+<li>Configuration changes above a risk level need a second
+approver.</li>
+</ul>
+<h2 id="6-testing-strategy">6. Testing strategy</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Approach</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit</td>
+<td>Each pricing node and vetting rule tested in isolation with
+table-driven cases.</td>
+</tr>
+<tr class="even">
+<td>Graph</td>
+<td>Band and distribution graphs run against recorded ladders; outputs
+compared with golden files.</td>
+</tr>
+<tr class="odd">
+<td>Component</td>
+<td>In-memory conduit binding; scripted clients and dealers.</td>
+</tr>
+<tr class="even">
+<td>Replay</td>
+<td>Production-like journals replayed; outputs diffed.</td>
+</tr>
+<tr class="odd">
+<td>Performance</td>
+<td>Latency benchmarks per hop in CI on a pinned runner; allocation
+checks.</td>
+</tr>
+<tr class="even">
+<td>Transport</td>
+<td>Same component tests run on the Chronicle binding and, later, the
+Aeron binding.</td>
+</tr>
+</tbody>
+</table>
+<div class="pager"><a class="pager-card prev" href="13-client-gateways.html"><span class="pager-label">Previous</span><span class="pager-title">13 · Client Gateways</span></a><a class="pager-card next" href="15-repository-layout-and-roadmap.html"><span class="pager-label">Next</span><span class="pager-title">15 · Repository Layout, Roadmap and Open Questions</span></a></div>
+<footer>Generated from the Markdown sources in <code>docs/design/src</code> · 2026-12-03 16:33</footer></main><aside class="toc"><div class="toc-title">On this page</div><ul><li class="l2"><a href="#1-threading-model">1. Threading model</a></li><li class="l2"><a href="#2-resilience">2. Resilience</a></li><li class="l2"><a href="#3-determinism-and-replay">3. Determinism and replay</a></li><li class="l2"><a href="#4-observability">4. Observability</a></li><li class="l2"><a href="#5-security-and-entitlements">5. Security and entitlements</a></li><li class="l2"><a href="#6-testing-strategy">6. Testing strategy</a></li></ul></aside></div>
+<script>window.__SEARCH_INDEX = [{"d": "01", "t": "01 \u00b7 Scope, Context and Repository Boundaries", "u": "01-scope-and-context.html"}, {"d": "02", "t": "02 \u00b7 Architecture Overview", "u": "02-architecture-overview.html"}, {"d": "03", "t": "03 \u00b7 Domain Vocabulary and Shared Model", "u": "03-domain-vocabulary.html"}, {"d": "04", "t": "04 \u00b7 Conduit \u2014 Messaging Abstraction", "u": "04-conduit-messaging.html"}, {"d": "05", "t": "05 \u00b7 Quote Engine \u2014 Pricing Pipeline", "u": "05-quote-engine-pricing.html"}, {"d": "06", "t": "06 \u00b7 Quote Request Intake and Routing", "u": "06-request-intake-and-routing.html"}, {"d": "07", "t": "07 \u00b7 Quote Handling, Quote Ring Cache and Dispatch", "u": "07-quote-cache-and-dispatch.html"}, {"d": "08", "t": "08 \u00b7 Deal Engine \u2014 Order Intake and Vetting Pipeline", "u": "08-deal-engine-vetting.html"}, {"d": "09", "t": "09 \u00b7 Dealer Intervention \u2014 Service and Console", "u": "09-dealer-intervention.html"}, {"d": "10", "t": "10 \u00b7 Spot Rate Composer, Forward Curve Engine and Console", "u": "10-spot-and-forward-pricing.html"}, {"d": "11", "t": "11 \u00b7 Deal Capture Service", "u": "11-deal-capture.html"}, {"d": "12", "t": "12 \u00b7 Reference Config Service, Client Library and Console", "u": "12-reference-config.html"}, {"d": "13", "t": "13 \u00b7 Client Gateways", "u": "13-client-gateways.html"}, {"d": "14", "t": "14 \u00b7 Non-functional Design", "u": "14-non-functional-design.html"}, {"d": "15", "t": "15 \u00b7 Repository Layout, Roadmap and Open Questions", "u": "15-repository-layout-and-roadmap.html"}, {"d": "01", "t": "1. Purpose", "u": "01-scope-and-context.html#1-purpose"}, {"d": "01", "t": "2. The platform in one\npicture", "u": "01-scope-and-context.html#2-the-platform-in-one-picture"}, {"d": "01", "t": "3. In scope", "u": "01-scope-and-context.html#3-in-scope"}, {"d": "01", "t": "4. Out of scope (other\nrepositories / teams)", "u": "01-scope-and-context.html#4-out-of-scope-other-repositories--teams"}, {"d": "01", "t": "5. Proposed repository split", "u": "01-scope-and-context.html#5-proposed-repository-split"}, {"d": "01", "t": "6. Design principles", "u": "01-scope-and-context.html#6-design-principles"}, {"d": "02", "t": "1. Architecture stack", "u": "02-architecture-overview.html#1-architecture-stack"}, {"d": "02", "t": "2. The two main paths", "u": "02-architecture-overview.html#2-the-two-main-paths"}, {"d": "02", "t": "Price path: spot ladder\nto client quote", "u": "02-architecture-overview.html#price-path-spot-ladder-to-client-quote"}, {"d": "02", "t": "Deal path: client order\nto captured deal", "u": "02-architecture-overview.html#deal-path-client-order-to-captured-deal"}, {"d": "02", "t": "3. The three main journeys", "u": "02-architecture-overview.html#3-the-three-main-journeys"}, {"d": "02", "t": "3.1 Streaming price to client", "u": "02-architecture-overview.html#31-streaming-price-to-client"}, {"d": "02", "t": "3.2\nClient request for quote (RFQ), auto or dealer-priced", "u": "02-architecture-overview.html#32-client-request-for-quote-rfq-auto-or-dealer-priced"}, {"d": "02", "t": "3.3 Deal", "u": "02-architecture-overview.html#33-deal"}, {"d": "02", "t": "4. Deployment view", "u": "02-architecture-overview.html#4-deployment-view"}, {"d": "02", "t": "5. Technology\nbaseline (proposed, to confirm)", "u": "02-architecture-overview.html#5-technology-baseline-proposed-to-confirm"}, {"d": "03", "t": "1. Why a vocabulary", "u": "03-domain-vocabulary.html#1-why-a-vocabulary"}, {"d": "03", "t": "2. Pricing terms", "u": "03-domain-vocabulary.html#2-pricing-terms"}, {"d": "03", "t": "3. Request and quote terms", "u": "03-domain-vocabulary.html#3-request-and-quote-terms"}, {"d": "03", "t": "4. Deal terms", "u": "03-domain-vocabulary.html#4-deal-terms"}, {"d": "03", "t": "5. Shared model\n(common/domain)", "u": "03-domain-vocabulary.html#5-shared-model-commondomain"}, {"d": "03", "t": "6. Keys and identifiers", "u": "03-domain-vocabulary.html#6-keys-and-identifiers"}, {"d": "04", "t": "1. Goal", "u": "04-conduit-messaging.html#1-goal"}, {"d": "04", "t": "2. Three communication shapes", "u": "04-conduit-messaging.html#2-three-communication-shapes"}, {"d": "04", "t": "3. Rules the API enforces", "u": "04-conduit-messaging.html#3-rules-the-api-enforces"}, {"d": "04", "t": "4. Channel catalogue", "u": "04-conduit-messaging.html#4-channel-catalogue"}, {"d": "04", "t": "5. Why these transports", "u": "04-conduit-messaging.html#5-why-these-transports"}, {"d": "04", "t": "6. Module layout", "u": "04-conduit-messaging.html#6-module-layout"}, {"d": "05", "t": "1. Summary", "u": "05-quote-engine-pricing.html#1-summary"}, {"d": "05", "t": "2. Wiring", "u": "05-quote-engine-pricing.html#2-wiring"}, {"d": "05", "t": "3. Band lane nodes", "u": "05-quote-engine-pricing.html#3-band-lane-nodes"}, {"d": "05", "t": "4. Distribution graph nodes", "u": "05-quote-engine-pricing.html#4-distribution-graph-nodes"}, {"d": "05", "t": "5. When graphs compute", "u": "05-quote-engine-pricing.html#5-when-graphs-compute"}, {"d": "05", "t": "6. Subscription wiring", "u": "05-quote-engine-pricing.html#6-subscription-wiring"}, {"d": "05", "t": "7. Inputs that change the\ngraph live", "u": "05-quote-engine-pricing.html#7-inputs-that-change-the-graph-live"}, {"d": "05", "t": "8. Performance targets (to\nconfirm)", "u": "05-quote-engine-pricing.html#8-performance-targets-to-confirm"}, {"d": "06", "t": "1. Summary", "u": "06-request-intake-and-routing.html#1-summary"}, {"d": "06", "t": "2. Intake flow", "u": "06-request-intake-and-routing.html#2-intake-flow"}, {"d": "06", "t": "3. Admission rules", "u": "06-request-intake-and-routing.html#3-admission-rules"}, {"d": "06", "t": "3.1 Size and exposure (all\nrequests)", "u": "06-request-intake-and-routing.html#31-size-and-exposure-all-requests"}, {"d": "06", "t": "3.2 Credit (RFQ)", "u": "06-request-intake-and-routing.html#32-credit-rfq"}, {"d": "06", "t": "4. Route decision", "u": "06-request-intake-and-routing.html#4-route-decision"}, {"d": "06", "t": "5. Dealer hand-off with\nauto fallback", "u": "06-request-intake-and-routing.html#5-dealer-hand-off-with-auto-fallback"}, {"d": "06", "t": "6. Client RFQ message flow\n(FIX view)", "u": "06-request-intake-and-routing.html#6-client-rfq-message-flow-fix-view"}, {"d": "06", "t": "7. Teardown", "u": "06-request-intake-and-routing.html#7-teardown"}, {"d": "07", "t": "1. Summary", "u": "07-quote-cache-and-dispatch.html#1-summary"}, {"d": "07", "t": "2. Quote handling flow", "u": "07-quote-cache-and-dispatch.html#2-quote-handling-flow"}, {"d": "07", "t": "3. Quote keys", "u": "07-quote-cache-and-dispatch.html#3-quote-keys"}, {"d": "07", "t": "4. Quote ring cache", "u": "07-quote-cache-and-dispatch.html#4-quote-ring-cache"}, {"d": "07", "t": "5. Bulk quote dispatch", "u": "07-quote-cache-and-dispatch.html#5-bulk-quote-dispatch"}, {"d": "07", "t": "6. Outbound guards", "u": "07-quote-cache-and-dispatch.html#6-outbound-guards"}, {"d": "08", "t": "1. Summary", "u": "08-deal-engine-vetting.html#1-summary"}, {"d": "08", "t": "2. Order intake", "u": "08-deal-engine-vetting.html#2-order-intake"}, {"d": "08", "t": "3. Vetting lanes", "u": "08-deal-engine-vetting.html#3-vetting-lanes"}, {"d": "08", "t": "4. Lane processor loop", "u": "08-deal-engine-vetting.html#4-lane-processor-loop"}, {"d": "08", "t": "5. Pre-hold rules", "u": "08-deal-engine-vetting.html#5-pre-hold-rules"}, {"d": "08", "t": "6. Hold window (streaming\nonly)", "u": "08-deal-engine-vetting.html#6-hold-window-streaming-only"}, {"d": "08", "t": "7. Post-acceptance rules", "u": "08-deal-engine-vetting.html#7-post-acceptance-rules"}, {"d": "08", "t": "8. Client messages", "u": "08-deal-engine-vetting.html#8-client-messages"}, {"d": "09", "t": "1. Summary", "u": "09-dealer-intervention.html#1-summary"}, {"d": "09", "t": "2. Components", "u": "09-dealer-intervention.html#2-components"}, {"d": "09", "t": "3. Ticket lifecycle", "u": "09-dealer-intervention.html#3-ticket-lifecycle"}, {"d": "09", "t": "4. Message flows", "u": "09-dealer-intervention.html#4-message-flows"}, {"d": "09", "t": "4.1 Priced and accepted", "u": "09-dealer-intervention.html#41-priced-and-accepted"}, {"d": "09", "t": "4.2 Passed (no dealer, or\ndealer passes)", "u": "09-dealer-intervention.html#42-passed-no-dealer-or-dealer-passes"}, {"d": "09", "t": "4.3 Client cancels", "u": "09-dealer-intervention.html#43-client-cancels"}, {"d": "09", "t": "4.4 Dealer withdraws price", "u": "09-dealer-intervention.html#44-dealer-withdraws-price"}, {"d": "09", "t": "5. Core-side handling of\ndealer events", "u": "09-dealer-intervention.html#5-core-side-handling-of-dealer-events"}, {"d": "09", "t": "6. Console screens", "u": "09-dealer-intervention.html#6-console-screens"}, {"d": "09", "t": "7. Timers and rules", "u": "09-dealer-intervention.html#7-timers-and-rules"}, {"d": "10", "t": "1. Spot rate composer", "u": "10-spot-and-forward-pricing.html#1-spot-rate-composer"}, {"d": "10", "t": "2. Forward curve engine", "u": "10-spot-and-forward-pricing.html#2-forward-curve-engine"}, {"d": "10", "t": "3. Forward curve console", "u": "10-spot-and-forward-pricing.html#3-forward-curve-console"}, {"d": "11", "t": "1. Summary", "u": "11-deal-capture.html#1-summary"}, {"d": "11", "t": "2. Flow", "u": "11-deal-capture.html#2-flow"}, {"d": "11", "t": "3. Guarantees", "u": "11-deal-capture.html#3-guarantees"}, {"d": "11", "t": "4. Deal document (outline)", "u": "11-deal-capture.html#4-deal-document-outline"}, {"d": "12", "t": "1. Summary", "u": "12-reference-config.html#1-summary"}, {"d": "12", "t": "2. What it holds", "u": "12-reference-config.html#2-what-it-holds"}, {"d": "12", "t": "3. Change rules", "u": "12-reference-config.html#3-change-rules"}, {"d": "12", "t": "4. Console", "u": "12-reference-config.html#4-console"}, {"d": "13", "t": "1. Summary", "u": "13-client-gateways.html#1-summary"}, {"d": "13", "t": "2. The three gateways", "u": "13-client-gateways.html#2-the-three-gateways"}, {"d": "13", "t": "3. FIX mapping (core subset)", "u": "13-client-gateways.html#3-fix-mapping-core-subset"}, {"d": "13", "t": "4. Shared gateway kit\n(common)", "u": "13-client-gateways.html#4-shared-gateway-kit-common"}, {"d": "14", "t": "1. Threading model", "u": "14-non-functional-design.html#1-threading-model"}, {"d": "14", "t": "2. Resilience", "u": "14-non-functional-design.html#2-resilience"}, {"d": "14", "t": "3. Determinism and replay", "u": "14-non-functional-design.html#3-determinism-and-replay"}, {"d": "14", "t": "4. Observability", "u": "14-non-functional-design.html#4-observability"}, {"d": "14", "t": "5. Security and entitlements", "u": "14-non-functional-design.html#5-security-and-entitlements"}, {"d": "14", "t": "6. Testing strategy", "u": "14-non-functional-design.html#6-testing-strategy"}, {"d": "15", "t": "1. Repository layout", "u": "15-repository-layout-and-roadmap.html#1-repository-layout"}, {"d": "15", "t": "2. Dependency rules", "u": "15-repository-layout-and-roadmap.html#2-dependency-rules"}, {"d": "15", "t": "3. Roadmap", "u": "15-repository-layout-and-roadmap.html#3-roadmap"}, {"d": "15", "t": "4. Open questions", "u": "15-repository-layout-and-roadmap.html#4-open-questions"}];</script>
+<script>
+(function() {
+  var bar = document.querySelector('.progress');
+  function onScroll() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  document.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var map = {}; links.forEach(function(a) { map[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) { links.forEach(function(a) { a.classList.remove('active'); });
+          var a = map[e.target.id]; if (a) a.classList.add('active'); }
+      });
+    }, { rootMargin: '0px 0px -75% 0px' });
+    Object.keys(map).forEach(function(id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+  }
+  document.querySelectorAll('figure.diagram.stack').forEach(function(f) {
+    f.addEventListener('click', function() { f.classList.toggle('zoom'); document.body.classList.toggle('zooming', f.classList.contains('zoom')); });
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') document.querySelectorAll('figure.zoom').forEach(function(f) { f.classList.remove('zoom'); document.body.classList.remove('zooming'); });
+  });
+  var q = document.getElementById('q'), res = document.getElementById('results');
+  var IDX = window.__SEARCH_INDEX || [];
+  if (q) q.addEventListener('input', function() {
+    var v = q.value.trim().toLowerCase(); res.innerHTML = '';
+    if (v.length < 2) return;
+    IDX.filter(function(e) { return e.t.toLowerCase().indexOf(v) >= 0; }).slice(0, 12).forEach(function(e) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = e.u; a.innerHTML = '<span class="r-doc"></span><span class="r-t"></span>';
+      a.firstChild.textContent = e.d; a.lastChild.textContent = e.t; li.appendChild(a); res.appendChild(li);
+    });
+  });
+})();
+</script>
+
+<div class="mermaidTooltip" style="opacity: 0; position: absolute; text-align: center; max-width: 200px; padding: 2px; font-size: 12px; background: rgb(255, 255, 222); border: 1px solid rgb(51, 51, 51); border-radius: 2px; pointer-events: none; z-index: 100;"></div>
+</body></html>

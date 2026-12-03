@@ -1,0 +1,108 @@
+digraph "architecture" {
+  graph [rankdir=TB, splines=spline, nodesep=0.4, ranksep=0.8, newrank=true, bgcolor="white", pad=0.35, fontname="Inter", compound=true];
+  node [shape=box, style="rounded,filled", fontname="Inter", fontsize=12.5, penwidth=1.7, margin="0.22,0.1"];
+  edge [fontname="Inter", fontsize=10, arrowsize=0.7, penwidth=1.6, fontcolor="#334155"];
+  subgraph cluster_0 { label=<<b>Upstream</b> <font point-size="10">other repositories, not built here</font>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled,dashed"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    BROKER [label=<<font color="#334155"><b>Broker curve feed</b></font><br/><font point-size="9.5" color="#64748b">forward mid points</font>>, fillcolor="#f8fafc", color="#94a3b8", style="rounded,filled,dashed"];
+    QUANT [label=<<font color="#334155"><b>Quant &amp; aggregation repo</b></font><br/><font point-size="9.5" color="#64748b">core ladder per pair</font>>, fillcolor="#f8fafc", color="#94a3b8", style="rounded,filled,dashed"];
+    HEDGE [label=<<font color="#334155"><b>Hedging repo</b></font><br/><font point-size="9.5" color="#64748b">exposure · auto-hedger<br/>skew signals</font>>, fillcolor="#f8fafc", color="#94a3b8", style="rounded,filled,dashed"];
+    {rank=same; BROKER QUANT HEDGE}
+    BROKER -> QUANT [style=invis, weight=5];
+    QUANT -> HEDGE [style=invis, weight=5];
+  }
+  subgraph cluster_1 { label=<<b>Pricing inputs</b>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    FCC [label=<<font color="#1e3a8a"><b>forward-curve-console</b></font><br/><font point-size="9.5" color="#1e40af">forward desk UI<br/>overrides · skews · turns</font>>, fillcolor="#e8f1fe", color="#2563eb", style="rounded,filled"];
+    FCE [label=<<font color="#1e3a8a"><b>forward-curve-engine</b></font><br/><font point-size="9.5" color="#1e40af">blend · interpolate · turns<br/>bid/ask points per tenor</font>>, fillcolor="#e8f1fe", color="#2563eb", style="rounded,filled"];
+    SRC [label=<<font color="#1e3a8a"><b>spot-rate-composer</b></font><br/><font point-size="9.5" color="#1e40af">platform entry point<br/>core ladder + hedge skew<br/>+ spot desk controls</font>>, fillcolor="#e8f1fe", color="#2563eb", style="rounded,filled"];
+    {rank=same; FCC FCE SRC}
+    FCC -> FCE [style=invis, weight=5];
+    FCE -> SRC [style=invis, weight=5];
+  }
+  subgraph cluster_2 { label=<<b>Reference</b>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    RCC [label=<<font color="#4c1d95"><b>reference-config-console</b></font><br/><font point-size="9.5" color="#5b21b6">onboarding · spreading<br/>limits · trading controls</font>>, fillcolor="#f1ecfe", color="#7c3aed", style="rounded,filled"];
+    RCS [label=<<font color="#4c1d95"><b>reference-config-service</b></font><br/><font point-size="9.5" color="#5b21b6">clients · channels · profiles<br/>limits · switches · roster</font>>, fillcolor="#f1ecfe", color="#7c3aed", style="rounded,filled"];
+    {rank=same; RCC RCS}
+    RCC -> RCS [style=invis, weight=5];
+  }
+  subgraph cluster_3 { label=<<b>Market-making core</b> <font point-size="10">latency critical · single writer</font>>; labeljust=l; fontsize=13; fontcolor="#9d174d"; style="rounded,filled"; fillcolor="#fff5f9"; color="#db2777"; penwidth=2; margin=16;
+    DE [label=<<font color="#831843"><b>deal-engine</b></font><br/><font point-size="9.5" color="#9d174d">order intake<br/>vetting lanes · hold window<br/>accept / reject</font>>, fillcolor="#fde9f2", color="#db2777", style="rounded,filled"];
+    QE [label=<<font color="#831843"><b>quote-engine</b></font><br/><font point-size="9.5" color="#9d174d">band → distribution graph<br/>safety gate · quote ring cache<br/>intake · routing · dispatch</font>>, fillcolor="#fde9f2", color="#db2777", style="rounded,filled"];
+    {rank=same; DE QE}
+    DE -> QE [style=invis, weight=5];
+  }
+  subgraph cluster_4 { label=<<b>Dealer intervention</b>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    DIS [label=<<font color="#134e4a"><b>dealer-intervention-service</b></font><br/><font point-size="9.5" color="#115e59">tickets · desk roster<br/>dealer prices &amp; decisions</font>>, fillcolor="#e6fbf7", color="#0d9488", style="rounded,filled"];
+    DIC [label=<<font color="#134e4a"><b>dealer-intervention-console</b></font><br/><font point-size="9.5" color="#115e59">claim · price · pass<br/>RFQ watch · blotter</font>>, fillcolor="#e6fbf7", color="#0d9488", style="rounded,filled"];
+    {rank=same; DIS DIC}
+    DIS -> DIC [style=invis, weight=5];
+  }
+  {rank=same; RCC RCS DE QE DIS DIC}
+  subgraph cluster_5 { label=<<b>Post-trade</b>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    DCS [label=<<font color="#14532d"><b>deal-capture-service</b></font><br/><font point-size="9.5" color="#166534">deal journal · deal document<br/>settlement hand-off<br/>deal stream</font>>, fillcolor="#e9fbef", color="#16a34a", style="rounded,filled"];
+  }
+  subgraph cluster_6 { label=<<b>Distribution</b>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    FIXG [label=<<font color="#78350f"><b>fix-client-gateway</b></font><br/><font point-size="9.5" color="#92400e">direct FIX sessions<br/>stream · RFQ · orders</font>>, fillcolor="#fff4e0", color="#d97706", style="rounded,filled"];
+    PORT [label=<<font color="#78350f"><b>client-portal-gateway</b></font><br/><font point-size="9.5" color="#92400e">bank&#x27;s own portal UI<br/>WebSocket</font>>, fillcolor="#fff4e0", color="#d97706", style="rounded,filled"];
+    VEN [label=<<font color="#78350f"><b>venue-api-gateway</b></font><br/><font point-size="9.5" color="#92400e">hosted venues · multi-dealer<br/>one adapter per venue</font>>, fillcolor="#fff4e0", color="#d97706", style="rounded,filled"];
+    {rank=same; FIXG PORT VEN}
+    FIXG -> PORT [style=invis, weight=5];
+    PORT -> VEN [style=invis, weight=5];
+  }
+  DCS -> FIXG [style=invis, weight=5];
+  {rank=same; DCS FIXG PORT VEN}
+  subgraph cluster_7 { label=<<b>Downstream</b>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled,dashed"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    SET [label=<<font color="#334155"><b>Settlement &amp; back office</b></font><br/><font point-size="9.5" color="#64748b">other team</font>>, fillcolor="#f8fafc", color="#94a3b8", style="rounded,filled,dashed"];
+  }
+  subgraph cluster_8 { label=<<b>Clients</b>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled,dashed"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    C1 [label=<<font color="#1e293b"><b>FIX API clients</b></font>>, fillcolor="#f1f5f9", color="#64748b", style="rounded,filled"];
+    C2 [label=<<font color="#1e293b"><b>Portal users</b></font>>, fillcolor="#f1f5f9", color="#64748b", style="rounded,filled"];
+    C3 [label=<<font color="#1e293b"><b>Venue &amp; platform users</b></font>>, fillcolor="#f1f5f9", color="#64748b", style="rounded,filled"];
+    {rank=same; C1 C2 C3}
+    C1 -> C2 [style=invis, weight=5];
+    C2 -> C3 [style=invis, weight=5];
+  }
+  SET -> C1 [style=invis, weight=5];
+  {rank=same; SET C1 C2 C3}
+  subgraph cluster_9 { label=<<b>common</b> <font point-size="10">shared by every component</font>>; labeljust=l; fontsize=13; fontcolor="#475569"; style="rounded,filled"; fillcolor="#f8fafc"; color="#cbd5e1"; penwidth=1.2; margin=16;
+    CON [label=<<font color="#312e81"><b>conduit</b></font><br/><font point-size="9.5" color="#3730a3">stream · keyed state · request/reply<br/>Chronicle Queue / Map → Aeron</font>>, fillcolor="#eef0ff", color="#4f46e5", style="rounded,filled"];
+    DOM [label=<<font color="#312e81"><b>domain · codec · chrono</b></font><br/><font point-size="9.5" color="#3730a3">ladders · quotes · orders · deals<br/>flyweight codecs · replay clock</font>>, fillcolor="#eef0ff", color="#4f46e5", style="rounded,filled"];
+    RDC [label=<<font color="#4c1d95"><b>refdata-client</b></font><br/><font point-size="9.5" color="#5b21b6">snapshot + deltas<br/>in every component</font>>, fillcolor="#f1ecfe", color="#7c3aed", style="rounded,filled"];
+    KIT [label=<<font color="#312e81"><b>gateway-kit · testkit</b></font><br/><font point-size="9.5" color="#3730a3">sessions · throttles<br/>scripted clients · replay</font>>, fillcolor="#eef0ff", color="#4f46e5", style="rounded,filled"];
+    {rank=same; CON DOM RDC KIT}
+    CON -> DOM [style=invis, weight=5];
+    DOM -> RDC [style=invis, weight=5];
+    RDC -> KIT [style=invis, weight=5];
+  }
+  QUANT -> FCE [style=invis, weight=20];
+  FCE -> QE [style=invis, weight=20];
+  QE -> PORT [style=invis, weight=20];
+  PORT -> C2 [style=invis, weight=20];
+  C2 -> RDC [style=invis, weight=20];
+  FCC -> RCC [style=invis, weight=10];
+  FCC -> RCS [style=invis, weight=10];
+  SRC -> DIS [style=invis, weight=10];
+  SRC -> DIC [style=invis, weight=10];
+  RCS -> DCS [style=invis, weight=10];
+  DIC -> VEN [style=invis, weight=10];
+  BROKER -> FCE [color="#2563eb", style=solid, label=" curve points "];
+  QUANT -> SRC [color="#2563eb", style=solid, label=" core ladder "];
+  HEDGE -> SRC [color="#2563eb", style=solid, label=" skew signals "];
+  FCC -> FCE [color="#64748b", style=dashed, label=" desk inputs ", constraint=false];
+  FCE -> QE [color="#2563eb", style=solid, label=" forward points "];
+  SRC -> QE [color="#2563eb", style=solid, label=" spot ladder "];
+  DE -> QE [color="#7c3aed", style=solid, label=" orders ⇄ quotes ", dir=both, constraint=false];
+  RCC -> RCS [color="#64748b", style=dashed, label=" edits ", constraint=false];
+  RCS -> DE [color="#7c3aed", style=dashed, constraint=false];
+  QE -> DIS [color="#0d9488", style=solid, dir=both, constraint=false];
+  DIS -> DIC [color="#0d9488", style=solid, dir=both, constraint=false];
+  DE -> DCS [color="#16a34a", style=solid, label=" accepted deals "];
+  QE -> FIXG [color="#d97706", style=solid, label=" quotes "];
+  QE -> PORT [color="#d97706", style=solid, label=" quotes "];
+  QE -> VEN [color="#d97706", style=solid, label=" quotes "];
+  FIXG -> C1 [color="#d97706", style=solid, label=" FIX ", dir=both];
+  PORT -> C2 [color="#d97706", style=solid, label=" wss ", dir=both];
+  VEN -> C3 [color="#d97706", style=solid, label=" venue API ", dir=both];
+  DCS -> SET [color="#16a34a", style=solid, label=" deal documents "];
+  legend [shape=plaintext, style="", label=<<font color="#64748b" point-size="10">blue = prices · pink = market-making core · amber = client traffic · green = deals<br/>teal = tickets and dealer events · purple dashed = config snapshots and deltas (sent to every component)<br/>grey dashed = other repositories<br/>the hedging repo also subscribes to the deal stream from deal-capture-service<br/>every arrow is a conduit channel: Chronicle Queue / Map in phase 1, Aeron in phase 2</font>>];
+  RDC -> legend [style=invis];
+}
