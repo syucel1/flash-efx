@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .band { fill: #f4f6f9; stroke: #c7ced9; }
+    .lbl { font-size: 13px; font-weight: 600; fill: #4a5568; }
+    .box { fill: #ffffff; stroke: #8a96a8; stroke-width: 1.2; rx: 6; }
+    .core { fill: #e3eefc; stroke: #2f6fd1; stroke-width: 2; }
+    .ext { fill: #ffffff; stroke: #8a96a8; stroke-dasharray: 5 4; }
+    .t { font-size: 13px; fill: #1a202c; text-anchor: middle; }
+    .s { font-size: 11px; fill: #5a6577; text-anchor: middle; }
+    .h { font-size: 20px; font-weight: 700; fill: #1a202c; }
+  </style>
+  <text x="20" y="32" class="h">turing-efx · architecture stack</text>
+
+  <!-- Clients -->
+  <rect x="20" y="50" width="960" height="60" class="band"/>
+  <text x="32" y="70" class="lbl">CLIENTS</text>
+  <rect x="200" y="62" width="220" height="38" class="ext"/><text x="310" y="86" class="t">FIX API clients</text>
+  <rect x="440" y="62" width="220" height="38" class="ext"/><text x="550" y="86" class="t">Portal users (own UI)</text>
+  <rect x="680" y="62" width="280" height="38" class="ext"/><text x="820" y="86" class="t">Hosted venues / multi-dealer platforms</text>
+
+  <!-- Distribution -->
+  <rect x="20" y="118" width="960" height="66" class="band"/>
+  <text x="32" y="138" class="lbl">DISTRIBUTION</text>
+  <rect x="200" y="130" width="220" height="44" class="box"/><text x="310" y="150" class="t">fix-client-gateway</text><text x="310" y="166" class="s">FIX sessions</text>
+  <rect x="440" y="130" width="220" height="44" class="box"/><text x="550" y="150" class="t">client-portal-gateway</text><text x="550" y="166" class="s">WebSocket / portal API</text>
+  <rect x="680" y="130" width="280" height="44" class="box"/><text x="820" y="150" class="t">venue-api-gateway</text><text x="820" y="166" class="s">hosted venue APIs</text>
+
+  <!-- Core -->
+  <rect x="20" y="192" width="960" height="78" class="band"/>
+  <text x="32" y="212" class="lbl">MARKET-MAKING CORE</text>
+  <rect x="200" y="204" width="370" height="56" rx="6" class="core"/><text x="385" y="228" class="t" font-weight="600">quote-engine</text><text x="385" y="246" class="s">band graph · distribution graph · safety gate · quote cache · dispatch</text>
+  <rect x="590" y="204" width="370" height="56" rx="6" class="core"/><text x="775" y="228" class="t" font-weight="600">deal-engine</text><text x="775" y="246" class="s">order intake · vetting lanes · hold window · accept / reject</text>
+
+  <!-- Inputs -->
+  <rect x="20" y="278" width="960" height="66" class="band"/>
+  <text x="32" y="298" class="lbl">PRICING INPUTS</text>
+  <text x="32" y="314" class="lbl">&amp; INTERVENTION</text>
+  <rect x="200" y="290" width="240" height="44" class="box"/><text x="320" y="310" class="t">spot-rate-composer</text><text x="320" y="326" class="s">core ladder + desk controls + skews</text>
+  <rect x="460" y="290" width="240" height="44" class="box"/><text x="580" y="310" class="t">forward-curve-engine</text><text x="580" y="326" class="s">forward points per tenor</text>
+  <rect x="720" y="290" width="240" height="44" class="box"/><text x="840" y="310" class="t">dealer-intervention-service</text><text x="840" y="326" class="s">tickets · roster · dealer prices</text>
+
+  <!-- Post-trade & reference -->
+  <rect x="20" y="352" width="960" height="66" class="band"/>
+  <text x="32" y="372" class="lbl">POST-TRADE</text>
+  <text x="32" y="388" class="lbl">&amp; REFERENCE</text>
+  <rect x="200" y="364" width="370" height="44" class="box"/><text x="385" y="384" class="t">deal-capture-service</text><text x="385" y="400" class="s">deal journal · deal document · settlement hand-off</text>
+  <rect x="590" y="364" width="370" height="44" class="box"/><text x="775" y="384" class="t">reference-config-service</text><text x="775" y="400" class="s">clients · channels · profiles · limits · switches</text>
+
+  <!-- UIs -->
+  <rect x="20" y="426" width="960" height="66" class="band"/>
+  <text x="32" y="446" class="lbl">DESK &amp; OPS UIs</text>
+  <rect x="200" y="438" width="240" height="44" class="box"/><text x="320" y="464" class="t">forward-curve-console</text>
+  <rect x="460" y="438" width="240" height="44" class="box"/><text x="580" y="464" class="t">dealer-intervention-console</text>
+  <rect x="720" y="438" width="240" height="44" class="box"/><text x="840" y="464" class="t">reference-config-console</text>
+
+  <!-- Common -->
+  <rect x="20" y="500" width="960" height="66" class="band"/>
+  <text x="32" y="520" class="lbl">COMMON</text>
+  <rect x="200" y="512" width="150" height="44" class="box"/><text x="275" y="538" class="t">conduit</text>
+  <rect x="360" y="512" width="150" height="44" class="box"/><text x="435" y="538" class="t">domain</text>
+  <rect x="520" y="512" width="140" height="44" class="box"/><text x="590" y="538" class="t">codec</text>
+  <rect x="670" y="512" width="140" height="44" class="box"/><text x="740" y="538" class="t">refdata-client</text>
+  <rect x="820" y="512" width="140" height="44" class="box"/><text x="890" y="538" class="t">chrono · testkit</text>
+
+  <!-- Transport -->
+  <rect x="20" y="574" width="960" height="56" class="band"/>
+  <text x="32" y="594" class="lbl">TRANSPORT</text>
+  <rect x="200" y="584" width="240" height="38" class="box"/><text x="320" y="608" class="t">Chronicle Queue (phase 1)</text>
+  <rect x="460" y="584" width="240" height="38" class="box"/><text x="580" y="608" class="t">Chronicle Map (phase 1)</text>
+  <rect x="720" y="584" width="240" height="38" class="ext"/><text x="840" y="608" class="t">Aeron (phase 2)</text>
+
+  <!-- Runtime -->
+  <rect x="20" y="638" width="960" height="46" class="band"/>
+  <text x="32" y="666" class="lbl">RUNTIME</text>
+  <text x="580" y="666" class="t">Java 21 · pinned single-writer threads · off-heap memory · time-synchronised hosts</text>
+</svg>
